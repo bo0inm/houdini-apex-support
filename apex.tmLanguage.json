@@ -1,0 +1,63 @@
+{
+  "scopeName": "source.houdini-apex",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.houdini-apex",
+      "match": "#.*$"
+    },
+    {
+      "name": "string.quoted.single.houdini-apex",
+      "begin": "f?'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.houdini-apex",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.double.houdini-apex",
+      "begin": "f?\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.houdini-apex",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "storage.type.houdini-apex",
+      "match": "\\b(Bool|Int|Float|String|Vector2|Vector3|Vector4|Matrix3|Matrix4|Dict|Geometry|ApexGraphHandle|ApexNodeID|ApexPortID|FloatRamp|ColorRamp|IntArray|FloatArray|StringArray|Vector2Array|Vector3Array|Vector4Array|Matrix3Array|Matrix4Array|DictArray)\\b"
+    },
+    {
+      "name": "keyword.control.houdini-apex",
+      "match": "\\b(def|return|if|elif|else|for|in|and|or|not|raise)\\b"
+    },
+    {
+      "name": "constant.language.houdini-apex",
+      "match": "\\b(True|False)\\b"
+    },
+    {
+      "name": "entity.name.function.houdini-apex",
+      "match": "(?<=def\\s)\\w+"
+    },
+    {
+      "name": "storage.modifier.houdini-apex",
+      "match": "@\\w+"
+    },
+    {
+      "name": "support.function.houdini-apex",
+      "match": "\\b\\w+(?=\\s*\\()"
+    },
+    {
+      "name": "constant.numeric.houdini-apex",
+      "match": "(?<!\\w)(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?(?!\\w)"
+    },
+    {
+      "name": "keyword.operator.houdini-apex",
+      "match": "[-+*/%=!<>]+"
+    }
+  ]
+}

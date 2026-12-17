@@ -1,0 +1,1940 @@
+{
+  "version": "Houdini 22.0",
+  "methods": [
+    {
+      "group": "Graph",
+      "name": "addNode",
+      "node": "graph::AddNode",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "name",
+          "type": "String",
+          "optional": false,
+          "doc": "The name of the node to add to the graph."
+        },
+        {
+          "name": "callback",
+          "type": "String",
+          "optional": false,
+          "doc": "The type of the node to add to the graph."
+        },
+        {
+          "name": "color",
+          "type": "Vector3",
+          "optional": true,
+          "doc": "The color of the new node."
+        }
+      ],
+      "doc": "Adds a node to an APEX graph.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The node ID of the newly created node.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--AddNode.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "addWire",
+      "node": "graph::ConnectInput",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "srcport",
+          "type": "ApexPortID",
+          "optional": false,
+          "doc": "The output port of a node."
+        },
+        {
+          "name": "dstport",
+          "type": "ApexPortID",
+          "optional": false,
+          "doc": "The input port of a node."
+        }
+      ],
+      "doc": "Connects two APEX node ports given the port IDs.",
+      "returns": [],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--ConnectInput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "addWire",
+      "node": "graph::FindAndConnectInput",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "srcnode",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node associated with the srcname output port."
+        },
+        {
+          "name": "srcname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name of the output port on srcnode."
+        },
+        {
+          "name": "dstnode",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node associated with the dstname input port."
+        },
+        {
+          "name": "dstname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name of the input port on dstnode."
+        }
+      ],
+      "doc": "Connects two APEX node ports given the node IDs and port names.",
+      "returns": [
+        {
+          "name": "success",
+          "type": "Bool",
+          "doc": "Returns True if the connection is created.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--FindAndConnectInput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "connectedPorts",
+      "node": "graph::GetConnectedPorts",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "portid",
+          "type": "ApexPortID",
+          "optional": false,
+          "doc": "The port to query for port connections."
+        }
+      ],
+      "doc": "Finds all ports that have a direct wire connection to a given port.",
+      "returns": [
+        {
+          "name": "connected",
+          "type": "ApexPortIDArray",
+          "doc": "An array of unique port identifiers, created at run time, that represents the ports connected to portid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--GetConnectedPorts.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "connectNodes",
+      "node": "graph::ConnectInput",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "srcport",
+          "type": "ApexPortID",
+          "optional": false,
+          "doc": "The output port of a node."
+        },
+        {
+          "name": "dstport",
+          "type": "ApexPortID",
+          "optional": false,
+          "doc": "The input port of a node."
+        }
+      ],
+      "doc": "Connects two APEX node ports given the port IDs.",
+      "returns": [],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--ConnectInput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "connectNodes",
+      "node": "graph::FindAndConnectInput",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "srcnode",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node associated with the srcname output port."
+        },
+        {
+          "name": "srcname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name of the output port on srcnode."
+        },
+        {
+          "name": "dstnode",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node associated with the dstname input port."
+        },
+        {
+          "name": "dstname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name of the input port on dstnode."
+        }
+      ],
+      "doc": "Connects two APEX node ports given the node IDs and port names.",
+      "returns": [
+        {
+          "name": "success",
+          "type": "Bool",
+          "doc": "Returns True if the connection is created.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--FindAndConnectInput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "debug",
+      "node": "graph::Compile",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "doinvoke",
+          "type": "Bool",
+          "optional": true,
+          "doc": "If set to True, all the outputs of the graph are evaluated, and any errors are reported to the graph."
+        }
+      ],
+      "doc": "Compiles a graph and reports any execution errors.",
+      "returns": [],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--Compile.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": "未提供 doinvoke 时默认为 True。"
+    },
+    {
+      "group": "Graph",
+      "name": "findOrAddPort",
+      "node": "graph::FindOrAddPort",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node with the port to add or find."
+        },
+        {
+          "name": "portname",
+          "type": "String",
+          "optional": false,
+          "doc": "The port to add or find."
+        }
+      ],
+      "doc": "Finds or adds a port or subport on an APEX node based on a port name.",
+      "returns": [
+        {
+          "name": "portid",
+          "type": "ApexPortID",
+          "doc": "The unique port identifier, created at run time, that represents the port found or added in the graph.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--FindOrAddPort.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "freeze",
+      "node": "Value",
+      "receiver": "ApexGraphHandle",
+      "params": [],
+      "doc": "Holds a copy of an input value.",
+      "returns": [
+        {
+          "name": "value",
+          "type": "ApexGraphHandle"
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Value.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "getInputPorts",
+      "node": "graph::NodeInputs",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "node",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node to query for the input ports."
+        }
+      ],
+      "doc": "Finds all the input ports on an APEX node.",
+      "returns": [
+        {
+          "name": "ports",
+          "type": "ApexPortIDArray",
+          "doc": "An array of unique port identifiers, created at run time, that represents the input ports found on node.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--NodeInputs.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "getOutputPorts",
+      "node": "graph::NodeOutputs",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "node",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node to query for the output ports."
+        }
+      ],
+      "doc": "Finds all the output ports on an APEX node.",
+      "returns": [
+        {
+          "name": "ports",
+          "type": "ApexPortIDArray",
+          "doc": "An array of unique port identifiers, created at run time, that represents the output ports found on node.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--NodeOutputs.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "getPort",
+      "node": "graph::FindPort",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node with the port to find."
+        },
+        {
+          "name": "portname",
+          "type": "String",
+          "optional": false,
+          "doc": "The port to find."
+        }
+      ],
+      "doc": "Finds a port on an APEX node based on a port name.",
+      "returns": [
+        {
+          "name": "portid",
+          "type": "ApexPortID",
+          "doc": "The unique port identifier, created at run time, that represents the port found in the graph.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--FindPort.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "matchNodes",
+      "node": "graph::FindNodes",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "pattern",
+          "type": "String",
+          "optional": false,
+          "doc": "The pattern used to match the nodes."
+        }
+      ],
+      "doc": "Finds an array of node IDs in an APEX graph based on a pattern.",
+      "returns": [
+        {
+          "name": "nodes",
+          "type": "ApexNodeIDArray",
+          "doc": "An array of unique node identifiers, created at run time, that represents the nodes found in the graph.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--FindNodes.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "matchPorts",
+      "node": "graph::FindPorts",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "pattern",
+          "type": "String",
+          "optional": false,
+          "doc": "The pattern used to match the ports."
+        }
+      ],
+      "doc": "Finds the ports in an APEX graph based on a pattern.",
+      "returns": [
+        {
+          "name": "ports",
+          "type": "ApexPortIDArray",
+          "doc": "An array of unique port identifiers, created at run time, that represents the ports found in the graph.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--FindPorts.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "ports",
+      "node": "graph::FindPorts",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "pattern",
+          "type": "String",
+          "optional": false,
+          "doc": "The pattern used to match the ports."
+        }
+      ],
+      "doc": "Finds the ports in an APEX graph based on a pattern.",
+      "returns": [
+        {
+          "name": "ports",
+          "type": "ApexPortIDArray",
+          "doc": "An array of unique port identifiers, created at run time, that represents the ports found in the graph.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--FindPorts.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "promoteInput",
+      "node": "graph::PromoteInput",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "portid",
+          "type": "ApexPortID",
+          "optional": false,
+          "doc": "The port to connect to the graph input node."
+        },
+        {
+          "name": "subportname",
+          "type": "String",
+          "optional": true,
+          "doc": "An optional subport name if the portid refers to a variadic port."
+        },
+        {
+          "name": "parmnodeid",
+          "type": "ApexNodeID",
+          "optional": true,
+          "doc": "The input node in the graph."
+        },
+        {
+          "name": "parmname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name for the port on the graph input node."
+        }
+      ],
+      "doc": "Connects a port to an APEX graph input.",
+      "returns": [
+        {
+          "name": "graphinput",
+          "type": "ApexPortID",
+          "doc": "The ID of the created input port.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--PromoteInput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "promoteOutput",
+      "node": "graph::PromoteOutput",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "portid",
+          "type": "ApexPortID",
+          "optional": false,
+          "doc": "The port to connect to the graph output node."
+        },
+        {
+          "name": "outputnodeid",
+          "type": "ApexNodeID",
+          "optional": true,
+          "doc": "The output node in the graph."
+        },
+        {
+          "name": "outputname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name for the port on the graph output node."
+        }
+      ],
+      "doc": "Connects a port to an APEX graph output.",
+      "returns": [
+        {
+          "name": "graphoutput",
+          "type": "ApexPortID",
+          "doc": "The ID of the created output port.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--PromoteOutput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Graph",
+      "name": "setNodeParms",
+      "node": "graph::UpdateNodeParms",
+      "receiver": "ApexGraphHandle",
+      "params": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "optional": false,
+          "doc": "The node on which to update the parameters."
+        },
+        {
+          "name": "parms",
+          "type": "Dict",
+          "optional": false,
+          "doc": "The dictionary mapping node port names to parameter values that is used to update the node’s parameters."
+        }
+      ],
+      "doc": "Updates the parameters on an APEX graph node.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The ID of the node with the updated parameters.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--UpdateNodeParms.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "ancestors",
+      "node": "graphutils::NodeAncestors",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Returns all the subnets that contain a given node.",
+      "returns": [
+        {
+          "name": "ancestors",
+          "type": "ApexNodeIDArray",
+          "doc": "The node IDs of the ancestor subnets that contain nodeid, returned in hierarchical order.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodeAncestors.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "callbackName",
+      "node": "graphutils::NodeCallbackName",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Returns the callback name of a node.",
+      "returns": [
+        {
+          "name": "callback",
+          "type": "String",
+          "doc": "The callback name of nodeid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodeCallbackName.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "data",
+      "node": "graph::NodeData",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Gets the data for a node in an APEX graph.",
+      "returns": [
+        {
+          "name": "name",
+          "type": "String",
+          "doc": "The name of the node.",
+          "inPlace": false
+        },
+        {
+          "name": "callback",
+          "type": "String",
+          "doc": "The type of the node.",
+          "inPlace": false
+        },
+        {
+          "name": "pos",
+          "type": "Vector3",
+          "doc": "The position of the node in its subgraph.",
+          "inPlace": false
+        },
+        {
+          "name": "color",
+          "type": "Vector3",
+          "doc": "The color of the node.",
+          "inPlace": false
+        },
+        {
+          "name": "parms",
+          "type": "Dict",
+          "doc": "A dictionary of the input parameters of the node.",
+          "inPlace": false
+        },
+        {
+          "name": "tags",
+          "type": "StringArray",
+          "doc": "An array of the tags on the node.",
+          "inPlace": false
+        },
+        {
+          "name": "properties",
+          "type": "Dict",
+          "doc": "A dictionary of the properties on the node.",
+          "inPlace": false
+        },
+        {
+          "name": "output",
+          "type": "Dict",
+          "doc": "A dictionary of the outputs of nodeid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--NodeData.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "inPorts",
+      "node": "graph::NodeInputs",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Finds all the input ports on an APEX node.",
+      "returns": [
+        {
+          "name": "ports",
+          "type": "ApexPortIDArray",
+          "doc": "An array of unique port identifiers, created at run time, that represents the input ports found on node.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--NodeInputs.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "name",
+      "node": "graphutils::NodeName",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Returns the name of a node.",
+      "returns": [
+        {
+          "name": "name",
+          "type": "String",
+          "doc": "The name of nodeid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodeName.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": "映射表写作 graph::NodeName；类型和版本参考 graphutils::NodeName。"
+    },
+    {
+      "group": "Node",
+      "name": "outPorts",
+      "node": "graph::NodeOutputs",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Finds all the output ports on an APEX node.",
+      "returns": [
+        {
+          "name": "ports",
+          "type": "ApexPortIDArray",
+          "doc": "An array of unique port identifiers, created at run time, that represents the output ports found on node.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--NodeOutputs.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "parent",
+      "node": "graphutils::NodeParent",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Returns the parent subnet of a node.",
+      "returns": [
+        {
+          "name": "parent",
+          "type": "ApexNodeID",
+          "doc": "The node ID of the parent subnet of nodeid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodeParent.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "parms",
+      "node": "graphutils::NodeParms",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Returns the parameters on a node.",
+      "returns": [
+        {
+          "name": "parms",
+          "type": "Dict",
+          "doc": "The dictionary that contains the parameter values of nodeid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodeParms.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "path",
+      "node": "graphutils::NodePath",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Gets the path for a node ID in an APEX graph.",
+      "returns": [
+        {
+          "name": "path",
+          "type": "String",
+          "doc": "The path identifying nodeid in graph.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodePath.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "port",
+      "node": "graph::FindPort",
+      "receiver": "ApexNodeID",
+      "params": [
+        {
+          "name": "portname",
+          "type": "String",
+          "optional": false,
+          "doc": "The port to find."
+        }
+      ],
+      "doc": "Finds a port on an APEX node based on a port name.",
+      "returns": [
+        {
+          "name": "portid",
+          "type": "ApexPortID",
+          "doc": "The unique port identifier, created at run time, that represents the port found in the graph.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--FindPort.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "properties",
+      "node": "graphutils::NodeProperties",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Returns the properties of a node.",
+      "returns": [
+        {
+          "name": "properties",
+          "type": "Dict",
+          "doc": "A dictionary of the properties on nodeid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodeProperties.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "setColor",
+      "node": "graph::UpdateNode",
+      "receiver": "ApexNodeID",
+      "params": [
+        {
+          "name": "color",
+          "type": "Vector3",
+          "optional": false,
+          "doc": "If provided, specifies a new color for the node."
+        }
+      ],
+      "doc": "Updates a node in an APEX graph.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The ID of the updated node.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--UpdateNode.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "setName",
+      "node": "graph::UpdateNode",
+      "receiver": "ApexNodeID",
+      "params": [
+        {
+          "name": "name",
+          "type": "String",
+          "optional": false,
+          "doc": "If provided, specifies a new name for the node."
+        }
+      ],
+      "doc": "Updates a node in an APEX graph.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The ID of the updated node.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--UpdateNode.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "setParms",
+      "node": "graph::UpdateNodeParms",
+      "receiver": "ApexNodeID",
+      "params": [
+        {
+          "name": "parms",
+          "type": "Dict",
+          "optional": false,
+          "doc": "The dictionary mapping node port names to parameter values that is used to update the node’s parameters."
+        }
+      ],
+      "doc": "Updates the parameters on an APEX graph node.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The ID of the node with the updated parameters.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--UpdateNodeParms.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "setPos",
+      "node": "graph::UpdateNode",
+      "receiver": "ApexNodeID",
+      "params": [
+        {
+          "name": "pos",
+          "type": "Vector3",
+          "optional": false,
+          "doc": "If provided, specifies the position to move the node to."
+        }
+      ],
+      "doc": "Updates a node in an APEX graph.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The ID of the updated node.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--UpdateNode.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "setProperties",
+      "node": "graph::UpdateNodeProperties",
+      "receiver": "ApexNodeID",
+      "params": [
+        {
+          "name": "properties",
+          "type": "Dict",
+          "optional": false,
+          "doc": "The dictionary of properties to update the node with."
+        }
+      ],
+      "doc": "Updates the properties of an APEX graph node.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The ID of the node with the updated properties.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--UpdateNodeProperties.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "setTags",
+      "node": "graph::UpdateNodeTags",
+      "receiver": "ApexNodeID",
+      "params": [
+        {
+          "name": "tags",
+          "type": "StringArray",
+          "optional": false,
+          "doc": "An array of tags to replace or add to the current tags on the node."
+        }
+      ],
+      "doc": "Updates the tags on an APEX graph node.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The ID of the node with the updated tags.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--UpdateNodeTags.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Node",
+      "name": "tags",
+      "node": "graphutils::NodeTags",
+      "receiver": "ApexNodeID",
+      "params": [],
+      "doc": "Returns the tags on a node.",
+      "returns": [
+        {
+          "name": "tags",
+          "type": "StringArray",
+          "doc": "An array of tags on nodeid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodeTags.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "connect",
+      "node": "graph::ConnectInput",
+      "receiver": "ApexPortID",
+      "params": [
+        {
+          "name": "dstport",
+          "type": "ApexPortID",
+          "optional": false,
+          "doc": "The input port of a node."
+        }
+      ],
+      "doc": "Connects two APEX node ports given the port IDs.",
+      "returns": [],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--ConnectInput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "connected",
+      "node": "graph::GetConnectedPorts",
+      "receiver": "ApexPortID",
+      "params": [],
+      "doc": "Finds all ports that have a direct wire connection to a given port.",
+      "returns": [
+        {
+          "name": "connected",
+          "type": "ApexPortIDArray",
+          "doc": "An array of unique port identifiers, created at run time, that represents the ports connected to portid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--GetConnectedPorts.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "connectPath",
+      "node": "graph::AddWirePath",
+      "receiver": "ApexPortID",
+      "params": [
+        {
+          "name": "dstport",
+          "type": null,
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "name",
+          "type": null,
+          "optional": true,
+          "doc": ""
+        }
+      ],
+      "doc": "跨子网层级连接两个端口，可指定新建连接端口的名称。",
+      "returns": [],
+      "inPlace": [],
+      "since": null,
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": "映射页提供用例，未找到独立节点页。"
+    },
+    {
+      "group": "Port",
+      "name": "data",
+      "node": "graph::PortData",
+      "receiver": "ApexPortID",
+      "params": [],
+      "doc": "Gets the data for a port in an APEX graph.",
+      "returns": [
+        {
+          "name": "name",
+          "type": "String",
+          "doc": "The name of the port.",
+          "inPlace": false
+        },
+        {
+          "name": "alias",
+          "type": "String",
+          "doc": "The alias of the port.",
+          "inPlace": false
+        },
+        {
+          "name": "datatype",
+          "type": "String",
+          "doc": "The data type accepted by the port.",
+          "inPlace": false
+        },
+        {
+          "name": "porttype",
+          "type": "String",
+          "doc": "The connection type of the port.",
+          "inPlace": false
+        },
+        {
+          "name": "isconnected",
+          "type": "Bool",
+          "doc": "Returns True if the port is connected within the graph.",
+          "inPlace": false
+        },
+        {
+          "name": "ispromoted",
+          "type": "Bool",
+          "doc": "Returns True if the port is promoted to a graph input.",
+          "inPlace": false
+        },
+        {
+          "name": "linkedport",
+          "type": "ApexPortID",
+          "doc": "Returns the port that is “linked” to portid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--PortData.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "disconnect",
+      "node": "graph::DisconnectPort",
+      "receiver": "ApexPortID",
+      "params": [],
+      "doc": "Disconnects the wires connected to the specified port.",
+      "returns": [],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "21.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--DisconnectPort.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "node",
+      "node": "graph::PortNode",
+      "receiver": "ApexPortID",
+      "params": [],
+      "doc": "Gets the node that contains a given port in an APEX graph.",
+      "returns": [
+        {
+          "name": "nodeid",
+          "type": "ApexNodeID",
+          "doc": "The unique ID of the node that contains portid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--PortNode.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "promote",
+      "node": "graph::PromotePort",
+      "receiver": "ApexPortID",
+      "params": [
+        {
+          "name": "name",
+          "type": "String",
+          "optional": false,
+          "doc": "The promoted port name to create on the graph’s parms or output node."
+        }
+      ],
+      "doc": "Promotes a port to the graph’s parms or output node.",
+      "returns": [],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--PromotePort.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "promoted",
+      "node": "graph::GetPromotedPort",
+      "receiver": "ApexPortID",
+      "params": [],
+      "doc": "Finds the promoted graph input or output port that is connected to a given port.",
+      "returns": [
+        {
+          "name": "result",
+          "type": "ApexPortID",
+          "doc": "The unique port identifier, created at run time, that represents the promoted input/output port connected to portid.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--GetPromotedPort.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "promoteInput",
+      "node": "graph::PromoteInput",
+      "receiver": "ApexPortID",
+      "params": [
+        {
+          "name": "parmname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name for the port on the graph input node."
+        },
+        {
+          "name": "parmnodeid",
+          "type": "ApexNodeID",
+          "optional": true,
+          "doc": "The input node in the graph."
+        }
+      ],
+      "doc": "Connects a port to an APEX graph input.",
+      "returns": [
+        {
+          "name": "graphinput",
+          "type": "ApexPortID",
+          "doc": "The ID of the created input port.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--PromoteInput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "promoteInput",
+      "node": "graph::PromoteInput",
+      "receiver": "ApexPortID",
+      "params": [
+        {
+          "name": "subportname",
+          "type": "String",
+          "optional": false,
+          "doc": "An optional subport name if the portid refers to a variadic port."
+        },
+        {
+          "name": "parmnodeid",
+          "type": "ApexNodeID",
+          "optional": true,
+          "doc": "The input node in the graph."
+        },
+        {
+          "name": "parmname",
+          "type": "String",
+          "optional": true,
+          "doc": "The name for the port on the graph input node."
+        }
+      ],
+      "doc": "Connects a port to an APEX graph input.",
+      "returns": [
+        {
+          "name": "graphinput",
+          "type": "ApexPortID",
+          "doc": "The ID of the created input port.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--PromoteInput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "promoteOutput",
+      "node": "graph::PromoteOutput",
+      "receiver": "ApexPortID",
+      "params": [
+        {
+          "name": "outputname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name for the port on the graph output node."
+        },
+        {
+          "name": "outputnodeid",
+          "type": "ApexNodeID",
+          "optional": true,
+          "doc": "The output node in the graph."
+        }
+      ],
+      "doc": "Connects a port to an APEX graph output.",
+      "returns": [
+        {
+          "name": "graphoutput",
+          "type": "ApexPortID",
+          "doc": "The ID of the created output port.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--PromoteOutput.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Port",
+      "name": "subport",
+      "node": "graph::GetSubPort",
+      "receiver": "ApexPortID",
+      "params": [
+        {
+          "name": "portname",
+          "type": "String",
+          "optional": false,
+          "doc": "The name of the subport to find or create."
+        }
+      ],
+      "doc": "Finds or adds a subport to a variadic port.",
+      "returns": [
+        {
+          "name": "subportid",
+          "type": "ApexPortID",
+          "doc": "The unique port identifier, created at run time, that represents the subport in the graph.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "graph"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--GetSubPort.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
+      "note": ""
+    },
+    {
+      "group": "Data",
+      "name": "computeTransform",
+      "node": "sop::kinefx::computetransform",
+      "receiver": "Geometry",
+      "params": [
+        {
+          "name": "mode",
+          "type": "Int",
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "doc": "Recomputes world space or local space transforms for points in a hierarchy.",
+      "returns": [],
+      "inPlace": [],
+      "since": "18.5",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/sop/kinefx--computetransform.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": "参数类型依据映射页的调用示例，版本指底层 SOP。"
+    },
+    {
+      "group": "Data",
+      "name": "cross",
+      "node": "CrossProduct",
+      "receiver": "Vector3",
+      "params": [
+        {
+          "name": "b",
+          "type": "Vector3",
+          "optional": false,
+          "doc": "The second input vector."
+        }
+      ],
+      "doc": "Computes the cross product of two vectors.",
+      "returns": [
+        {
+          "name": "cross",
+          "type": "Vector3",
+          "doc": "The vector cross product of a and b.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/CrossProduct.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": ""
+    },
+    {
+      "group": "Data",
+      "name": "distance",
+      "node": "Distance",
+      "receiver": "Vector2 | Vector3 | Vector4",
+      "params": [
+        {
+          "name": "b",
+          "type": "Vector2 | Vector3 | Vector4",
+          "optional": false,
+          "doc": "The second vector."
+        }
+      ],
+      "doc": "Returns the Euclidean distance between two vectors.",
+      "returns": [
+        {
+          "name": "dist",
+          "type": "Float",
+          "doc": "The Euclidean distance between vectors a and b.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Distance.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": ""
+    },
+    {
+      "group": "Data",
+      "name": "distanceTo",
+      "node": "Distance",
+      "receiver": "Vector2 | Vector3 | Vector4",
+      "params": [
+        {
+          "name": "b",
+          "type": "Vector2 | Vector3 | Vector4",
+          "optional": false,
+          "doc": "The second vector."
+        }
+      ],
+      "doc": "Returns the Euclidean distance between two vectors.",
+      "returns": [
+        {
+          "name": "dist",
+          "type": "Float",
+          "doc": "The Euclidean distance between vectors a and b.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Distance.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": ""
+    },
+    {
+      "group": "Data",
+      "name": "dot",
+      "node": "DotProduct",
+      "receiver": "Vector2 | Vector3 | Vector4",
+      "params": [
+        {
+          "name": "b",
+          "type": "Vector2 | Vector3 | Vector4",
+          "optional": false,
+          "doc": "The second input vector."
+        }
+      ],
+      "doc": "Computes the dot product of two vectors.",
+      "returns": [
+        {
+          "name": "dot",
+          "type": "Float",
+          "doc": "The vector dot product of a and b.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/DotProduct.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": ""
+    },
+    {
+      "group": "Data",
+      "name": "freeze",
+      "node": "Value",
+      "receiver": "Dict | Geometry",
+      "params": [],
+      "doc": "Holds a copy of an input value.",
+      "returns": [
+        {
+          "name": "value",
+          "type": "Dict | Geometry"
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Value.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": ""
+    },
+    {
+      "group": "Data",
+      "name": "invert",
+      "node": "Invert",
+      "receiver": "Matrix4",
+      "params": [],
+      "doc": "Inverts a matrix.",
+      "returns": [
+        {
+          "name": "result",
+          "type": "Matrix4"
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Invert.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": "原地修改矩阵，无需另行赋值。"
+    },
+    {
+      "group": "Data",
+      "name": "matrixToRotateTo",
+      "node": "transform::Dihedral",
+      "receiver": "Vector3",
+      "params": [
+        {
+          "name": "b",
+          "type": "Vector3",
+          "optional": false,
+          "doc": "A vector representing the end direction once the rotation has been applied."
+        }
+      ],
+      "doc": "Computes a transformation representing the rotation between two vectors.",
+      "returns": [
+        {
+          "name": "result",
+          "type": "Matrix4"
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/transform--Dihedral.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": ""
+    },
+    {
+      "group": "Data",
+      "name": "normalize",
+      "node": "Normalize",
+      "receiver": "Vector2 | Vector3 | Vector4",
+      "params": [],
+      "doc": "Normalizes a vector.",
+      "returns": [
+        {
+          "name": "length",
+          "type": "Float",
+          "doc": "Original length of vector vec.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Normalize.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": "原地归一化；赋值时返回向量原长度。"
+    },
+    {
+      "group": "Data",
+      "name": "normalized",
+      "node": "Normalize",
+      "receiver": "Vector2 | Vector3 | Vector4",
+      "params": [],
+      "doc": "Normalizes a vector.",
+      "returns": [
+        {
+          "name": "normalized",
+          "type": "Vector2 | Vector3 | Vector4",
+          "doc": "Normalized vector.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Normalize.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": ""
+    },
+    {
+      "group": "Data",
+      "name": "smoothRotation",
+      "node": "transform::SmoothRotation",
+      "receiver": "Vector3",
+      "params": [
+        {
+          "name": "b",
+          "type": "Vector3",
+          "optional": false,
+          "doc": "The reference rotation given as Euler angles, in degrees."
+        },
+        {
+          "name": "rord",
+          "type": "Int",
+          "optional": false,
+          "doc": "The rotation order to apply the Euler angles."
+        }
+      ],
+      "doc": "Finds the closest Euler angles to a reference rotation.",
+      "returns": [
+        {
+          "name": "dot",
+          "type": "Vector3",
+          "doc": "The closest Euler angles, in degrees, to the reference orientation.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/transform--SmoothRotation.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
+      "note": ""
+    },
+    {
+      "group": "Geometry",
+      "name": "getRig",
+      "node": "component::GetRig",
+      "receiver": "Geometry",
+      "params": [
+        {
+          "name": "graph_name",
+          "type": "String",
+          "optional": false,
+          "doc": "The name of the rig graph to load."
+        },
+        {
+          "name": "graph",
+          "type": "ApexGraphHandle",
+          "optional": false,
+          "doc": "If bypass is set to True, this is an existing graph to use."
+        },
+        {
+          "name": "bypass",
+          "type": "Bool",
+          "optional": false,
+          "doc": "If set to True, returns the graph and invert_graph inputs unchanged."
+        },
+        {
+          "name": "invert_graph",
+          "type": "ApexGraphHandle",
+          "optional": true,
+          "doc": "If bypass is set to True, this is an existing invert graph to use."
+        }
+      ],
+      "doc": "Loads a rig graph and its invert graph from a packed character geometry.",
+      "returns": [
+        {
+          "name": "graph_name",
+          "type": "String",
+          "doc": "The graph name including the leading slash and .rig extension (for example, /Base.rig).",
+          "inPlace": false
+        },
+        {
+          "name": "graph",
+          "type": "ApexGraphHandle",
+          "doc": "The rig graph loaded from the character, or the graph input if bypass is set to True.",
+          "inPlace": false
+        },
+        {
+          "name": "invert_graph",
+          "type": "ApexGraphHandle",
+          "doc": "The invert graph loaded from the character, or the invert_graph input if bypass is set to True.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [
+        "character"
+      ],
+      "since": "21.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/component--GetRig.html",
+      "source": "https://www.sidefx.com/docs/houdini/nodes/apex/component--GetRig.html",
+      "note": "脚本头部通常接收 graph_name 和 graph；节点还提供 invert_graph。"
+    },
+    {
+      "name": "sine",
+      "node": "Sine",
+      "params": [
+        {
+          "name": "radians",
+          "type": "Float",
+          "optional": false,
+          "doc": "The input angle in radians."
+        }
+      ],
+      "doc": "Computes the sine of an angle.",
+      "returns": [
+        {
+          "name": "result",
+          "type": "Float",
+          "doc": "Computed sine value.",
+          "inPlace": false
+        }
+      ],
+      "inPlace": [],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Sine.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html",
+      "note": ""
+    },
+    {
+      "ns": "apex.array",
+      "name": "append_String",
+      "node": "array::Append",
+      "params": [
+        {
+          "name": "array",
+          "type": "StringArray",
+          "optional": false,
+          "doc": "The input array."
+        },
+        {
+          "name": "value",
+          "type": "String",
+          "optional": false,
+          "doc": "The value to append to the array."
+        }
+      ],
+      "doc": "Appends a value to an array.",
+      "returns": [
+        {
+          "name": "array",
+          "type": "StringArray"
+        }
+      ],
+      "inPlace": [
+        "array"
+      ],
+      "since": "20.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/apex/array--Append.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html",
+      "note": "原地追加字符串；底层节点另有 index 输出。"
+    },
+    {
+      "ns": "apex.sop",
+      "name": "box",
+      "node": "sop::box",
+      "params": [
+        {
+          "name": "...",
+          "type": null,
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "doc": "Creates a cube or six-sided rectangular box.",
+      "returns": [
+        {
+          "name": "geometry",
+          "type": "Geometry"
+        }
+      ],
+      "inPlace": [],
+      "since": null,
+      "url": "https://www.sidefx.com/docs/houdini/nodes/sop/box.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html",
+      "note": "仅列示例调用形式；版本指底层 SOP。"
+    },
+    {
+      "ns": "apex.sop",
+      "name": "copytopoints",
+      "node": "sop::copytopoints",
+      "params": [
+        {
+          "name": "geo",
+          "type": "Geometry",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "...",
+          "type": null,
+          "optional": false,
+          "doc": ""
+        }
+      ],
+      "doc": "Copies geometry in the first input onto the points of the second input.",
+      "returns": [
+        {
+          "name": "geometry",
+          "type": "Geometry"
+        }
+      ],
+      "inPlace": [],
+      "since": "18.0",
+      "url": "https://www.sidefx.com/docs/houdini/nodes/sop/copytopoints.html",
+      "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html",
+      "note": "仅列示例调用形式；版本指底层 SOP。"
+    }
+  ],
+  "specials": [
+    {
+      "name": "BeginMetadata",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html#specialfunctions"
+    },
+    {
+      "name": "EndMetadata",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html#specialfunctions"
+    },
+    {
+      "name": "range",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptlanguage.html#loops"
+    },
+    {
+      "name": "enumerate",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptlanguage.html#loops"
+    },
+    {
+      "name": "print",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptlanguage.html#logging",
+      "node": "Log",
+      "since": "21.0",
+      "source": "https://www.sidefx.com/docs/houdini/nodes/apex/Log.html"
+    },
+    {
+      "name": "warning",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptlanguage.html#logging",
+      "node": "Log",
+      "since": "21.0",
+      "source": "https://www.sidefx.com/docs/houdini/nodes/apex/Log.html"
+    },
+    {
+      "name": "error",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptlanguage.html#logging",
+      "node": "Log",
+      "since": "21.0",
+      "source": "https://www.sidefx.com/docs/houdini/nodes/apex/Log.html"
+    },
+    {
+      "name": "ApexGraphHandle",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptlanguage.html#data-types"
+    },
+    {
+      "name": "BindInput",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptgraphs.html#graphinputs"
+    },
+    {
+      "name": "BindOutput",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptgraphs.html#graphinputs"
+    }
+  ]
+}

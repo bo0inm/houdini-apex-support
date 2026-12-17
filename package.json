@@ -1,0 +1,61 @@
+{
+  "name": "houdini-apex-support",
+  "displayName": "Houdini APEX Script",
+  "publisher": "local-houdini",
+  "version": "2026.12.17",
+  "description": "Offline language support for Houdini APEX Script",
+  "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bo0inm/houdini-apex-support.git"
+  },
+  "type": "commonjs",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "houdini-apex",
+        "aliases": [
+          "Houdini APEX Script",
+          "APEX Script"
+        ],
+        "extensions": [
+          ".apex",
+          ".apexscript",
+          ".py"
+        ],
+        "configuration": "./language.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "houdini-apex",
+        "scopeName": "source.houdini-apex",
+        "path": "./apex.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "generate": "node generate.js",
+    "test": "node --test test.js lsp.test.js",
+    "package": "vsce package --githubBranch main"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
+    "cheerio": "^1.2.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  },
+  "dependencies": {
+    "@lezer/python": "^1.1.22",
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.16"
+  }
+}

@@ -1,0 +1,11 @@
+.vscode/**
+.apex-tools/**
+examples/**
+!examples/demo.apex
+*.vsix
+test.js
+generate.js
+.gitignore
+package-lock.json
+*.log
+lsp.test.js
