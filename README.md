@@ -45,6 +45,8 @@ port = ctrl.port('xform')
 
 上例中 `graph`、`ctrl`、`port` 分别按 `ApexGraphHandle`、`ApexNodeID`、`ApexPortID` 提示。接收者类型未知时展示合并候选。
 
+按 `Shift+Alt+F` 格式化时，超过 `houdini-apex.formatting.maxLineLength` 的单行函数调用、参数声明、列表、字典和带括号的元组会展开为每行一项。默认行宽为 100，设为 0 可关闭自动换行。嵌套内容按展开后的行宽单独判断，字符串和注释保持完整。
+
 静态诊断不执行脚本，不能替代 Houdini 编译器。Python 与 APEX 的语法差异、部分重载和模板可能导致误报或漏报。导航与重命名仅针对当前文档中的静态符号；没有源码声明的隐式变量不能重命名。存在解析错误时跳过格式化。
 
 ## 开发

@@ -1,6 +1,7 @@
 {
   "name": "houdini-apex-support",
   "displayName": "Houdini APEX Script",
+  "icon": "houdini_icon.png",
   "publisher": "local-houdini",
   "version": "2026.12.17",
   "description": "Offline language support for Houdini APEX Script",
@@ -18,6 +19,18 @@
   ],
   "main": "./extension.js",
   "contributes": {
+    "configuration": {
+      "title": "Houdini APEX Script",
+      "properties": {
+        "houdini-apex.formatting.maxLineLength": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 0,
+          "scope": "resource",
+          "description": "格式化时的最大行宽。超长的参数、列表、字典等按每行一项展开。设为 0 关闭自动换行。"
+        }
+      }
+    },
     "languages": [
       {
         "id": "houdini-apex",

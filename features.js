@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Unlicense
 
 const {CompletionItemKind: K, ResponseError, ErrorCodes} = require('vscode-languageserver/node')
-const {words,types,functions,globals,modules} = require('./language')
+const {words,types,functions,globals,modules,members} = require('./language')
 const {children,enclosing,findScope} = require('./analysis')
 const {label,details,parameters,markdown}=require('./hints')
 const describe=s=>s.fn?label(s.fn):s.name+': '+(s.type||'未知类型')
@@ -15,15 +15,22 @@ function complete(a,offset,snippets) {
         if(!items.has(name)) items.set(name,{label:name,kind,detail,documentation:doc})
         return items.get(name)
     }
-    function callable(f,kind) {
-        const item=add(f.name,kind)
+    const insertCall=snippets && !/^\w*\s*\(/.test(a.source.slice(offset))
+    function callable(f,kind,namespace) {
+        const name=namespace?namespace+'.'+f.name:f.name
+        const item=add(name,kind)
+        if(namespace) {
+            item.label=f.name
+            item.labelDetails={description:namespace}
+            item.insertText=name
+        }
         if(f.url) {
             const docs='**`'+label(f)+'`**\n\n'+details(f)
             item.documentation=markdown([item.documentation?.value,docs].filter(Boolean).join('\n\n---\n\n'))
         } else item.documentation=f.doc
         item.detail=[item.detail,label(f)].filter(Boolean).join(' | ')
-        if(snippets && !/^\w*\s*\(/.test(a.source.slice(offset))) {
-            item.insertText=f.name+'($0)'
+        if(insertCall) {
+            item.insertText=name+'($0)'
             item.insertTextFormat=2
             item.command={title:'参数提示',command:'editor.action.triggerParameterHints'}
         }
@@ -43,6 +50,10 @@ function complete(a,offset,snippets) {
         for(const t of types) add(t,K.Class)
         for(const w of words) add(w,K.Keyword)
         add('apex',K.Module)
+        for(const ns of modules) {
+            const path='apex.'+ns
+            for(const f of members(path)) callable(f,K.Function,path)
+        }
     }
     return [...items.values()]
 }
@@ -94,31 +105,76 @@ function rename(a,offset,newName) {
     return {changes:{[a.document.uri]:symbol.refs.map(n=>({range:a.range(n),newText:newName}))}}
 }
 
-// Edit whitespace gaps only. Never rewrite literal content, comments or line endings.
+// Split the widest group first, then measure each resulting line independently.
+function wrapLines(tokens,limit,size,unit,eol) {
+    const groups=new Set(['ArgList','ParamList','ArrayExpression','TupleExpression','DictionaryExpression','SetExpression'])
+    function wrap(start,end) {
+        if(end-start<3) return
+        const indent=tokens[start].gap.split('\n').pop()
+        let width=0, open, close, widest=0
+        for(let i=start;i<end;i++) {
+            const {node,gap,text}=tokens[i]
+            if(text.includes('\n')) return
+            width+=text.length+(i===start?indent:gap).replace(/\t/g,' '.repeat(size)).length
+            if(!['(','[','{'].includes(node.name) || !groups.has(node.parent.name)) continue
+            const group=node.parent
+            if(group.from!==node.from || group.to>tokens[end-1].node.to ||
+                node.nextSibling?.to===group.to || group.to-group.from<=widest) continue
+            widest=group.to-group.from
+            open=i
+            close=group.to
+        }
+        if(width<=limit || open===undefined) return
+        for(let i=open+1;i<end;i++) {
+            const prev=tokens[i-1].node
+            const closing=tokens[i].node.to===close
+            if(!closing && i!==open+1 && !(prev.name===',' && prev.parent.to===close)) continue
+            tokens[i].gap=eol+indent+(closing?'':unit)
+            wrap(start,i)
+            start=i
+            if(closing) break
+        }
+        wrap(start,end)
+    }
+    let start=0
+    for(let i=1;i<tokens.length;i++) {
+        if(!tokens[i].gap.includes('\n')) continue
+        wrap(start,i)
+        start=i
+    }
+    wrap(start,tokens.length)
+}
+
+// Treat trailing comment whitespace as part of the following gap.
 function format(a,options) {
     if(a.syntaxErrors) return []
-    const edits=[]
-    let previous
+    const tokens=[]
+    const size=Math.max(1,Math.min(16,options.tabSize||4))
+    let previous, end=0
     a.tree.iterate({enter(ref){
         const n=ref.node
+        if(n.name==='Script') return
         if(n.type.isError) return false
         const literal=['String','FormatString','Comment'].includes(n.name)
         if(n.firstChild&&!literal) return
-        const start=previous?.to||0
-        const gap=a.source.slice(start,n.from)
+        const start=end
+        const gap=a.source.slice(start,n.from).replace(/[ \t]+(?=\r?\n)/g,'')
+        const text=n.name==='Comment'?a.text(n).replace(/[ \t]+$/,''):a.text(n)
+        end=n.from+text.length
+        const token={node:n,start,gap,text}
+        tokens.push(token)
         const lastLine=gap.lastIndexOf('\n')
         const indent=gap.slice(lastLine+1)
         if(!previous||lastLine>=0) {
             if(/^[ \t]+$/.test(indent)) {
-                const size=Math.max(1,Math.min(16,options.tabSize||4))
                 let width=indent.replace(/\t/g,' '.repeat(size)).length
-                if(n.name!=='Comment' && !enclosing(n,'ArgList','ParamList','ArrayExpression','TupleExpression','DictionaryExpression','ParenthesizedExpression','BinaryExpression')) {
+                if(n.name!=='Comment' && !enclosing(n,'ArgList','ParamList','ArrayExpression','TupleExpression','DictionaryExpression','SetExpression','ParenthesizedExpression','BinaryExpression')) {
                     let depth=0
                     for(let p=n.parent;p;p=p.parent) if(p.name==='Body') depth++
                     if(depth) width=depth*size
                 }
                 const newText=options.insertSpaces?' '.repeat(width):'\t'.repeat(Math.floor(width/size))+' '.repeat(width%size)
-                if(newText!==indent) edits.push({range:a.range({from:n.from-indent.length,to:n.from}),newText})
+                token.gap=gap.slice(0,lastLine+1)+newText
             }
         } else if(/^[ \t]*$/.test(gap) && n.name!=='Comment') {
             const spaced=x=>['AssignOp','UpdateOp','CompareOp'].includes(x.name)||
@@ -126,11 +182,18 @@ function format(a,options) {
             let desired
             if([',',')',']','}'].includes(n.name)||['(','[','{'].includes(previous.name)) desired=''
             else if(previous.name===',' || previous.name===':'&&['TypeDef','DictionaryExpression'].includes(previous.parent.name)||spaced(previous)||spaced(n)) desired=' '
-            if(desired!==undefined&&desired!==gap) edits.push({range:a.range({from:start,to:n.from}),newText:desired})
+            if(desired!==undefined) token.gap=desired
         }
         previous=n
         return false
     }})
+    const limit=options.maxLineLength??100
+    if(limit>0) wrapLines(tokens,limit,size,options.insertSpaces?' '.repeat(size):'\t',a.source.includes('\r\n')?'\r\n':'\n')
+    const edits=tokens.filter(t=>t.gap!==a.source.slice(t.start,t.node.from))
+        .map(t=>({range:a.range({from:t.start,to:t.node.from}),newText:t.gap}))
+    const tail=a.source.slice(end)
+    const trimmed=tail.replace(/[ \t]+$/gm,'')
+    if(trimmed!==tail) edits.push({range:a.range({from:end,to:a.source.length}),newText:trimmed})
     return edits
 }
 module.exports={complete,signature,hover,rename,format}

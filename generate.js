@@ -154,13 +154,15 @@ async function main() {
         ['language','loops',['range','enumerate']],
         ['language','logging',['print','warning','error']],
         ['language','data-types',['ApexGraphHandle']],
-        ['graphs','graphinputs',['BindInput','BindOutput']]
+        ['interfaces',null,['BindInput']],
+        ['graphs','graphinputs',['BindOutput']]
     ]) {
         const url=kinefx+name+'.html'
         if(!guides.has(url)) guides.set(url,await page(url))
         const $=guides.get(url)
-        if(!$('#'+anchor).length || clean($('.ancestors .ancestor').first())!==version) throw Error(url+'#'+anchor)
-        for(const fn of names) specials.push({name:fn,url:url+'#'+anchor,
+        const link=anchor?url+'#'+anchor:url
+        if((anchor && !$('#'+anchor).length) || clean($('.ancestors .ancestor').first())!==version) throw Error(link)
+        for(const fn of names) specials.push({name:fn,url:link,
             ...(anchor==='logging'?{node:'Log',since:pages.get('Log').since,source:pages.get('Log').url}:{})})
     }
     fs.writeFileSync('methods.json',JSON.stringify({version,methods,specials},null,2)+'\n')

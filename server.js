@@ -9,8 +9,9 @@ const {complete,signature,hover,rename,format} = require('./features')
 const connection=createConnection()
 const documents=new TextDocuments(TextDocument)
 const models=new Map()
-let snippets=false
+let snippets=false, configuration=false
 connection.onInitialize(({capabilities})=>{
+    configuration=!!capabilities.workspace?.configuration
     snippets=!!capabilities.textDocument?.completion?.completionItem?.snippetSupport
     return {capabilities:{
         textDocumentSync:TextDocumentSyncKind.Incremental,
@@ -62,6 +63,12 @@ connection.onReferences(request((a,i,p)=>{
 }))
 connection.onPrepareRename(request((a,i)=>a.at(i).symbol?.decl?rename(a,i):null))
 connection.onRenameRequest(request((a,i,p)=>rename(a,i,p.newName)))
-connection.onDocumentFormatting(request((a,i,p)=>format(a,p.options)))
+connection.onDocumentFormatting(request(async (a,i,p)=>{
+    const maxLineLength=configuration?await connection.workspace.getConfiguration({
+        scopeUri:a.document.uri,section:'houdini-apex.formatting.maxLineLength'
+    }):undefined
+    if(models.get(a.document.uri)!==a) return []
+    return format(a,{...p.options,maxLineLength})
+}))
 documents.listen(connection)
 connection.listen()

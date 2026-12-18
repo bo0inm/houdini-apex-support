@@ -55,13 +55,29 @@ test('node namespaces, object receivers, templates and mapped overloads',()=>{
     assert.equal(lookup('character.numPoints(').label,'numPoints() -> Int')
     assert.deepEqual(model('x: Float = abs(-3.5)\ny: Int = character.numPoints()').diagnostics,[])
 })
+test('bare function names insert the full namespace without duplicating parentheses',()=>{
+    function candidate(source,snippets) {
+        return complete(model(source),6,snippets).find(i=>i.label==='numPoints' &&
+            i.labelDetails?.description==='apex.geo')
+    }
+    const item=candidate('numPoi',true)
+    assert.equal(item.insertText,'apex.geo.numPoints($0)')
+    assert.equal(item.command.command,'editor.action.triggerParameterHints')
+    assert.equal(candidate('numPoi(character)',true).insertText,'apex.geo.numPoints')
+    assert.equal(candidate('numPoi',false).insertText,'apex.geo.numPoints')
+    for(const source of ['character.numPoi','apex.geo.numPoi']) {
+        const match=complete(model(source),source.length,true).find(i=>i.label==='numPoints')
+        assert.equal(match.insertText,'numPoints($0)')
+    }
+})
 test('only apex exposes child namespaces; variables still use object syntax',()=>{
     const {modules}=require('./language')
-    const root=labels(''), qualified=labels('apex.')
+    const root=complete(model(''),0,true), qualified=labels('apex.')
+    assert.ok(root.some(i=>i.label==='transform' && i.insertText==='apex.geo.transform($0)'))
     for(const ns of modules) {
         assert.ok(qualified.includes(ns))
         if(ns==='graph') continue
-        assert.ok(!root.includes(ns))
+        assert.ok(!root.some(i=>i.label===ns && !i.labelDetails?.description))
         assert.deepEqual(labels(ns+'.'),[])
     }
     const bad='geo.numPoints(character)'
@@ -140,6 +156,38 @@ test('syntax, assignments, function types and valid header',()=>{
     assert.equal(model("n=graph.addNode('a','b')\nn.addWire(a,b)").diagnostics[0].severity,2)
     assert.deepEqual(model("def twice(value: Float):\n    return value * 2.0\nweight = BindInput(0.5)\nresult = twice(weight)\nBindOutput(result)").diagnostics,[])
 })
+function checkWrap(source,expected,options={}) {
+    const opts={tabSize:4,insertSpaces:true,maxLineLength:20,...options}
+    const a=model(source)
+    const output=TextDocument.applyEdits(a.document,format(a,opts))
+    assert.equal(output,expected)
+    const formatted=model(output)
+    assert.ok(!formatted.syntaxErrors)
+    assert.deepEqual(format(formatted,opts),[])
+}
+test('format wraps parameters, calls and nested values at their own width',()=>{
+    checkWrap('def f(a:Int,b:Int,c:Int):\n  return foo(a,b,c)',
+        'def f(\n    a: Int,\n    b: Int,\n    c: Int\n):\n    return foo(\n        a,\n        b,\n        c\n    )')
+    checkWrap('x=foo([111,222,333,444],{1:2,3:4},(1,2),)',
+        'x = foo(\n    [\n        111,\n        222,\n        333,\n        444\n    ],\n    {1: 2, 3: 4},\n    (1, 2),\n)')
+    checkWrap('x={"a,b":123,"b":456} # keep\r\n',
+        'x = {\r\n\t"a,b": 123,\r\n\t"b": 456\r\n} # keep\r\n',{insertSpaces:false})
+})
+test('format measures normalized whitespace and respects the wrap setting',()=>{
+    const source='x=(111,222,333)'
+    const flat='x = (111, 222, 333)'
+    checkWrap(source,flat,{maxLineLength:flat.length})
+    checkWrap(source,'x = (\n    111,\n    222,\n    333\n)',{maxLineLength:flat.length-1})
+    const long='f('+Array(40).fill('123').join(', ')+')'
+    checkWrap(long,long,{maxLineLength:0})
+    checkWrap(long,'f(\n'+Array(40).fill('    123').join(',\n')+'\n)',{maxLineLength:undefined})
+})
+test('format trims trailing whitespace outside literals, including comments and EOF',()=>{
+    checkWrap('x=1  \t\r\n \t\r\n# note \t\r\ny=2  ','x = 1\r\n\r\n# note\r\ny = 2')
+    checkWrap('  \n\t  ','\n')
+    checkWrap('s="""a  \nb  """  \n# end  ','s = """a  \nb  """\n# end')
+    checkWrap('f(123,456) # ok     \n  \n','f(123, 456) # ok\n\n')
+})
 test('format is idempotent and preserves literals, comments and CRLF',()=>{
     const a=model('def f(x:Int):\r\n  s="x=1,2" # a+b\r\n  return x+1\r\n')
     const opts={tabSize:4,insertSpaces:true}
@@ -155,6 +203,11 @@ test('real IPC language server lifecycle and incremental changes',{timeout:10000
     const pending=new Map()
     let seq=0
     child.on('message',m=>{
+        if(m.method==='workspace/configuration') {
+            assert.deepEqual(m.params.items,[{scopeUri:uri,section:'houdini-apex.formatting.maxLineLength'}])
+            child.send({jsonrpc:'2.0',id:m.id,result:[24]})
+            return
+        }
         const key=m.id??m.method
         pending.get(key)?.(m)
         pending.delete(key)
@@ -168,7 +221,7 @@ test('real IPC language server lifecycle and incremental changes',{timeout:10000
         assert.equal(msg.error,undefined,JSON.stringify(msg.error))
         return msg.result
     }
-    const init=await request('initialize',{processId:process.pid,rootUri:null,capabilities:{}})
+    const init=await request('initialize',{processId:process.pid,rootUri:null,capabilities:{workspace:{configuration:true}}})
     assert.ok(init.capabilities.renameProvider.prepareProvider)
     notify('initialized',{})
     const text="n=graph.addNode('ctrl','TransformObject')\nn.name()\n"
@@ -188,7 +241,9 @@ test('real IPC language server lifecycle and incremental changes',{timeout:10000
     assert.equal(help.activeParameter,1)
     assert.equal(help.signatures[0].parameters[1].label,'callback: String')
     assert.ok(help.signatures[0].documentation.value.includes('**since：20.0**'))
-    assert.ok((await request('textDocument/formatting',{textDocument:doc,options:{tabSize:4,insertSpaces:true}})).length)
+    const edits=await request('textDocument/formatting',{textDocument:doc,options:{tabSize:4,insertSpaces:true}})
+    assert.equal(TextDocument.applyEdits(model(text).document,edits),
+        "n = graph.addNode(\n    'ctrl',\n    'TransformObject'\n)\nn.name()\n")
     next=diagnostics()
     notify('textDocument/didChange',{textDocument:{uri,version:2},contentChanges:[{range:{start:{line:2,character:0},end:{line:2,character:0}},text:'bad: Int = "s"'}]})
     assert.equal((await next)[0].range.start.line,2)

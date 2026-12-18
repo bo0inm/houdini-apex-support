@@ -1930,7 +1930,7 @@
     },
     {
       "name": "BindInput",
-      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptgraphs.html#graphinputs"
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptinterfaces.html"
     },
     {
       "name": "BindOutput",
