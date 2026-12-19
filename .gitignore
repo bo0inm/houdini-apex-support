@@ -3,3 +3,5 @@ node_modules/
 *.vsix
 *.log
 .apex-tools/
+examples/
+!examples/demo.apex

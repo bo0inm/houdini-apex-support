@@ -2,42 +2,42 @@
 // SPDX-License-Identifier: Unlicense
 
 function shortType(type) {
-    if(!type) return '未注明'
-    if(type.length<80||!type.includes(' | ')) return type
-    if(type.startsWith('VariadicArg<')) return 'VariadicArg<T>'
-    return type.split(' | ').every(t=>t.endsWith('Array'))?'TArray':'T'
+    if (!type) return '未注明'
+    if (type.length < 80 || !type.includes(' | ')) return type
+    if (type.startsWith('VariadicArg<')) return 'VariadicArg<T>'
+    return type.split(' | ').every(t => t.endsWith('Array')) ? 'TArray' : 'T'
 }
-function parameterLabel(p,full=false) {
-    const type=p.name==='...'? '':': '+(full?p.type||'未注明':shortType(p.type))
-    return p.optional?'['+p.name+type+']':p.name+type
+function parameterLabel(p, full = false) {
+    const type = p.name === '...' ? '' : ': ' + (full ? p.type || '未注明' : shortType(p.type))
+    return p.optional ? '[' + p.name + type + ']' : p.name + type
 }
 function label(f) {
-    const args=f.url?f.ports.map(p=>parameterLabel(p)).join(', '):f.args
-    const output=Array.isArray(f.result)?'('+f.result.map(shortType).join(', ')+')':f.result&&shortType(f.result)
-    return f.name+'('+args+')'+(output?' -> '+output:'')
+    const args = f.url ? f.ports.map(p => parameterLabel(p)).join(', ') : f.args
+    const output = Array.isArray(f.result) ? '(' + f.result.map(shortType).join(', ') + ')' : f.result && shortType(f.result)
+    return f.name + '(' + args + ')' + (output ? ' -> ' + output : '')
 }
-const quote=s=>'`'+String(s).replaceAll('`','')+'`'
-const escape=s=>s.replace(/[\\`*_<>[\]]/g,'\\$&')
-const markdown=value=>({kind:'markdown',value})
+const quote = s => '`' + String(s).replaceAll('`', '') + '`'
+const escape = s => s.replace(/[\\`*_<>[\]]/g, '\\$&')
+const markdown = value => ({ kind: 'markdown', value })
 function details(f) {
-    if(!f.url) return f.doc
-    const lines=[escape(f.doc)]
-    const kind=f.receiver?'接收类型：'+quote(f.receiver):f.ns?'命名空间：'+quote(f.ns):'内置函数'
-    lines.push(kind+(f.node?' · 对应节点：'+quote(f.node):''))
-    if(f.ports.length) lines.push('**参数**\n'+f.ports.map(p=>
-        '- '+quote(parameterLabel(p,true))+(p.required?'（必填端口）':'')+(p.doc?' — '+escape(p.doc):'')).join('\n'))
+    if (!f.url) return f.doc
+    const lines = [escape(f.doc)]
+    const kind = f.receiver ? '接收类型：' + quote(f.receiver) : f.ns ? '命名空间：' + quote(f.ns) : '内置函数'
+    lines.push(kind + (f.node ? ' · 对应节点：' + quote(f.node) : ''))
+    if (f.ports.length) lines.push('**参数**\n' + f.ports.map(p =>
+        '- ' + quote(parameterLabel(p, true)) + (p.required ? '（必填端口）' : '') + (p.doc ? ' — ' + escape(p.doc) : '')).join('\n'))
     else lines.push('**参数**：无')
-    if(f.returns?.length) lines.push('**返回值**\n'+f.returns.map(p=>
-        '- '+quote(p.name+': '+(p.type||'未注明'))+(p.doc?' — '+escape(p.doc):'')).join('\n'))
-    else lines.push('**返回值**：'+(f.returnHint||(f.inPlace?.length?'无独立输出':'官网未注明')))
-    if(f.inPlace?.length) lines.push('原地更新：'+f.inPlace.map(quote).join('、'))
-    if(f.note) lines.push(escape(f.note))
-    lines.push('**since：'+(f.since||'未注明')+'**')
-    lines.push('[SideFX 官方文档]('+f.url+')'+(f.source && f.source!==f.url?' · [相关文档]('+f.source+')':''))
+    if (f.returns?.length) lines.push('**返回值**\n' + f.returns.map(p =>
+        '- ' + quote(p.name + ': ' + (p.type || '未注明')) + (p.doc ? ' — ' + escape(p.doc) : '')).join('\n'))
+    else lines.push('**返回值**：' + (f.returnHint || (f.inPlace?.length ? '无独立输出' : '官网未注明')))
+    if (f.inPlace?.length) lines.push('原地更新：' + f.inPlace.map(quote).join('、'))
+    if (f.note) lines.push(escape(f.note))
+    lines.push('**since：' + (f.since || '未注明') + '**')
+    lines.push('[SideFX 官方文档](' + f.url + ')' + (f.source && f.source !== f.url ? ' · [相关文档](' + f.source + ')' : ''))
     return lines.join('\n\n')
 }
 function parameters(f) {
-    if(!f.url) return f.args?f.args.split(/,\s*/).map(label=>({label})):[]
-    return f.ports.map(p=>({label:parameterLabel(p),documentation:p.doc||p.type||'官网未注明'}))
+    if (!f.url) return f.args ? f.args.split(/,\s*/).map(label => ({ label })) : []
+    return f.ports.map(p => ({ label: parameterLabel(p), documentation: p.doc || p.type || '官网未注明' }))
 }
-module.exports={label,details,parameters,markdown}
+module.exports = { label, details, parameters, markdown }

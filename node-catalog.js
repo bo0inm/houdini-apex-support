@@ -2,83 +2,87 @@
 // SPDX-License-Identifier: Unlicense
 
 // Raw callback ports and APEX Script aliases are different calling conventions.
-const {nodes}=require('./nodesList.json')
-const namespaces=new Map(), receivers=new Map(), byName=new Map()
-const lowerFirst=s=>s[0].toLowerCase()+s.slice(1)
-const reserved=new Set(['and','or','not','break','continue','if','for','in','return','def','raise'])
-const alternatives=type=>type?.split(/\s*,\s*/).filter(t=>t && t!=='undefined')??[]
+const { nodes } = require('./nodesList.json')
+const namespaces = new Map(), receivers = new Map(), byName = new Map()
+const lowerFirst = s => s[0].toLowerCase() + s.slice(1)
+const reserved = new Set(['and', 'or', 'not', 'break', 'continue', 'if', 'for', 'in', 'return', 'def', 'raise'])
+const alternatives = type => type?.split(/\s*,\s*/).filter(t => t && t !== 'undefined') ?? []
 function port(p) {
-    return {...p,type:alternatives(p.type).join(' | ')||undefined}
+    return { ...p, type: alternatives(p.type).join(' | ') || undefined }
 }
-function register(map,key,value) {
-    if(!map.has(key)) map.set(key,[])
+function register(map, key, value) {
+    if (!map.has(key)) map.set(key, [])
     map.get(key).push(value)
 }
 function outputType(returns) {
-    const types=returns.map(p=>p.type)
-    return types.length>1?types:types[0]
+    const types = returns.map(p => p.type)
+    return types.length > 1 ? types : types[0]
 }
 
-for(const node of nodes) {
-    const [base,template]=node.name.split('<',2)
-    const path=base.split('::'), original=path.pop()
-    const ns=['apex',...path].join('.')
-    const name=reserved.has(lowerFirst(original))||/^[A-Z]{2}/.test(original)?original:lowerFirst(original)
-    const ports=node.inputs.map(port)
-    const returns=node.outputs.filter(p=>!p.inPlace).map(port)
-    const f={name,ns,node:node.name,ports,returns,result:outputType(returns),
-        doc:node.doc||'节点列表未提供描述。',url:node.url,since:node.since,
-        inPlace:node.outputs.filter(p=>p.inPlace).map(p=>p.name),
-        template:template==='T>',raw:true}
-    byName.set(base,f)
-    register(namespaces,ns,f)
+for (const node of nodes) {
+    const [base, template] = node.name.split('<', 2)
+    const path = base.split('::'), original = path.pop()
+    const ns = ['apex', ...path].join('.')
+    const name = reserved.has(lowerFirst(original)) || /^[A-Z]{2}/.test(original) ? original : lowerFirst(original)
+    const ports = node.inputs.map(port)
+    const returns = node.outputs.filter(p => !p.inPlace).map(port)
+    const f = {
+        name, ns, node: node.name, ports, returns, result: outputType(returns),
+        doc: node.doc || '节点列表未提供描述。', url: node.url, since: node.since,
+        inPlace: node.outputs.filter(p => p.inPlace).map(p => p.name),
+        template: template === 'T>', raw: true
+    }
+    byName.set(base, f)
+    register(namespaces, ns, f)
     // An object call consumes the first input. Never use the second port as
     // the receiver: graph methods operating on node IDs need explicit aliases.
-    for(const receiver of alternatives(node.inputs[0]?.type)) {
-        if(!/^\w+$/.test(receiver)) continue
-        const method={...f,receiver,ports:ports.slice(1)}
-        register(receivers,receiver,specialize(method,receiver))
+    for (const receiver of alternatives(node.inputs[0]?.type)) {
+        if (!/^\w+$/.test(receiver)) continue
+        const method = { ...f, receiver, ports: ports.slice(1) }
+        register(receivers, receiver, specialize(method, receiver))
     }
 }
 
 // Narrow only when the type is explicitly present in the port's alternatives.
-function specialize(f,type) {
-    if(!f.template || !type) return f
-    const element=type.replace(/Array$/,'')
+function specialize(f, type) {
+    if (!f.template || !type) return f
+    const element = type.replace(/Array$/, '')
     function narrow(p) {
-        const choices=p.type?.split(' | ')
-        if(!choices || choices.length<2) return p
-        const match=[type,element,element+'Array','VariadicArg<'+element+'>'].find(t=>choices.includes(t))
-        return match?{...p,type:match}:p
+        const choices = p.type?.split(' | ')
+        if (!choices || choices.length < 2) return p
+        const match = [type, element, element + 'Array', 'VariadicArg<' + element + '>'].find(t => choices.includes(t))
+        return match ? { ...p, type: match } : p
     }
-    const returns=f.returns.map(narrow)
-    return {...f,ports:f.ports.map(narrow),returns,result:outputType(returns)}
+    const returns = f.returns.map(narrow)
+    return { ...f, ports: f.ports.map(narrow), returns, result: outputType(returns) }
 }
 
-function alias({params,...entry}) {
-    const node=byName.get(entry.node)
-    if(!node) return {...entry,ports:params,result:outputType(entry.returns)}
+function alias({ params, ...entry }) {
+    const node = byName.get(entry.node)
+    if (!node) return { ...entry, ports: params, result: outputType(entry.returns) }
     // Preserve renamed, reordered, omitted and specialized script ports.
-    const merge=(p,list)=>{
-        const raw=list.find(q=>q.name===p.name)
-        if(!raw) return p
-        return {...p,doc:raw.doc||p.doc,type:node.template?p.type:raw.type||p.type}
+    const merge = (p, list) => {
+        const raw = list.find(q => q.name === p.name)
+        if (!raw) return p
+        return { ...p, doc: raw.doc || p.doc, type: node.template ? p.type : raw.type || p.type }
     }
-    const ports=params.map(p=>merge(p,node.ports))
-    const returns=entry.returns.map(p=>merge(p,node.returns))
-    return {...entry,ports,returns,result:outputType(returns),
-        doc:node.doc,since:node.since,url:node.url,inPlace:node.inPlace}
+    const ports = params.map(p => merge(p, node.ports))
+    const returns = entry.returns.map(p => merge(p, node.returns))
+    return {
+        ...entry, ports, returns, result: outputType(returns),
+        doc: node.doc, since: node.since, url: node.url, inPlace: node.inPlace
+    }
 }
 
-function matching(list,name) {
-    if(!name) return []
-    const exact=list.filter(f=>f.name===name || lowerFirst(f.name)===lowerFirst(name))
-    if(exact.length) return exact
-    const cut=name.indexOf('_')
-    if(cut<1) return []
-    const type=name.slice(cut+1)
-    return list.filter(f=>f.template && lowerFirst(f.name)===lowerFirst(name.slice(0,cut)) &&
-        [...f.ports,...f.returns].some(p=>p.type?.split(' | ').includes(type)))
-        .map(f=>({...specialize(f,type),name}))
+function matching(list, name) {
+    if (!name) return []
+    const exact = list.filter(f => f.name === name || lowerFirst(f.name) === lowerFirst(name))
+    if (exact.length) return exact
+    const cut = name.indexOf('_')
+    if (cut < 1) return []
+    const type = name.slice(cut + 1)
+    return list.filter(f => f.template && lowerFirst(f.name) === lowerFirst(name.slice(0, cut)) &&
+        [...f.ports, ...f.returns].some(p => p.type?.split(' | ').includes(type)))
+        .map(f => ({ ...specialize(f, type), name }))
 }
-module.exports={namespaces,receivers,alias,matching,specialize}
+module.exports = { namespaces, receivers, alias, matching, specialize }
