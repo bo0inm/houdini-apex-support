@@ -2,13 +2,40 @@
 // SPDX-License-Identifier: Unlicense
 
 const { CompletionItemKind: K, ResponseError, ErrorCodes } = require('vscode-languageserver/node')
-const { words, types, functions, globals, modules, members } = require('./language')
+const { words, types, functions, globals, modules, members, presets, presetKeys } = require('./language')
 const { children, enclosing, findScope } = require('./analysis')
 const { label, details, parameters, markdown } = require('./hints')
 const describe = s => s.fn ? label(s.fn) : s.name + ': ' + (s.type || '未知类型')
 
-function complete(a, offset, snippets) {
+function presetCompletions(a, list, offset) {
+    if (!list || !['BindInput', 'addToMultiparm'].includes(a.text(list.parent.firstChild))) return
+    const op = children(list).findLast(n => n.to <= offset && [',', 'AssignOp', ')'].includes(n.name))
+    if (op?.name !== 'AssignOp') return
+    const key = a.text(op.prevSibling)
+    if (key !== 'preset' && key !== 'preset_kwargs') return
+    const dict = key === 'preset_kwargs'
+    const parts = dict ? children(op.nextSibling) : []
+    const start = dict ? parts.findLast(n => n.to <= offset && ['{', ',', '}'].includes(n.name)) : op
+    if (!start || start.name === '}') return
+    const match = /^\s*(['"]?)\w*$/.exec(a.source.slice(start.to, offset))
+    if (!match) return
+    const used = new Set(parts.filter(n => n.nextSibling?.name === ':').map(n => a.text(n).slice(1,-1)))
+    return Object.entries(dict ? presetKeys : presets).filter(([name]) => !used.has(name))
+        .map(([label, detail]) => ({
+            label, detail, kind: dict ? K.Field : K.EnumMember,
+            insertText: match[1] ? label : "'" + label + "'" + (dict ? ': ' : '')
+        }))
+}
+
+function complete(a, offset, snippets, trigger) {
     const { scope, node } = a.at(offset)
+    const list = enclosing(node, 'ArgList')
+    const options = presetCompletions(a, list, offset)
+    if (options) return options
+    if (trigger === ',' && list && ['BindInput', 'addToMultiparm', 'addToFolder'].includes(a.text(list.parent.firstChild))) {
+        return complete(a, offset, snippets).filter(item => item.label.endsWith('='))
+    }
+    if (trigger && trigger !== '.') return []
     if (enclosing(node, 'Comment', 'String', 'FormatString')) return []
     const items = new Map()
     function add(name, kind, detail, doc) {
@@ -55,6 +82,27 @@ function complete(a, offset, snippets) {
             for (const f of members(path)) callable(f, K.Function, path)
         }
     }
+    if (list && (list.lastChild?.name !== ')' || offset < list.to)) {
+        const fn = a.signatures(list.parent.firstChild, scope)[0]
+        if (fn?.url && ['BindInput', 'addToFolder', 'addToMultiparm'].includes(fn.name)) {
+            const args = children(list)
+            const separator = args.findLast(n => n.to <= offset && ['(', ','].includes(n.name))
+            if (separator && /^\s*\w*$/.test(a.source.slice(separator.to, offset))) {
+                const used = new Set(args.filter(n => n.name === 'AssignOp').map(n => a.text(n.prevSibling)))
+                for (const p of fn.ports) {
+                    if (!p.optional || ['value', '...'].includes(p.name) || used.has(p.name)) continue
+                    const item = add(p.name + '=', K.Field, p.type, p.doc)
+                    if (p.name === 'preset' || p.name === 'preset_kwargs') {
+                        if (snippets && p.name === 'preset_kwargs') {
+                            item.insertText = 'preset_kwargs={$0}'
+                            item.insertTextFormat = 2
+                        }
+                        item.command = { title: '显示预设选项', command: 'editor.action.triggerSuggest' }
+                    }
+                }
+            }
+        }
+    }
     return [...items.values()]
 }
 
@@ -77,7 +125,8 @@ function signature(a, offset) {
     const named = candidates.map(f => key ? f.ports?.findIndex(p => p.name === key) ?? -1 : -1)
     const match = named.findIndex(i => i >= 0)
     const activeSignature = match >= 0 ? match : Math.max(0, signatures.findIndex(s => s.parameters.length > index))
-    const activeParameter = match >= 0 ? named[match] : Math.max(0, Math.min(index, signatures[activeSignature].parameters.length - 1))
+    const positional = candidates[activeSignature].name === 'BindInput' && key ? 0 : index
+    const activeParameter = match >= 0 ? named[match] : Math.max(0, Math.min(positional, signatures[activeSignature].parameters.length - 1))
     return { signatures, activeSignature, activeParameter }
 }
 function hover(a, offset) {

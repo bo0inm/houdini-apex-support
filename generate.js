@@ -156,7 +156,7 @@ async function main() {
         ['language', 'loops', ['range', 'enumerate']],
         ['language', 'logging', ['print', 'warning', 'error']],
         ['language', 'data-types', ['ApexGraphHandle']],
-        ['interfaces', null, ['BindInput']],
+        ['interfaces', null, ['BindInput', 'addToFolder', 'bindMultiparm', 'addToMultiparm']],
         ['graphs', 'graphinputs', ['BindOutput']]
     ]) {
         const url = kinefx + name + '.html'

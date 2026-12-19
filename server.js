@@ -16,7 +16,7 @@ connection.onInitialize(({ capabilities }) => {
     return {
         capabilities: {
             textDocumentSync: TextDocumentSyncKind.Incremental,
-            completionProvider: { triggerCharacters: ['.'] },
+            completionProvider: { triggerCharacters: ['.', '=', "'", '"', '{', ','] },
             signatureHelpProvider: { triggerCharacters: ['(', ','] },
             hoverProvider: true, definitionProvider: true, referencesProvider: true,
             codeActionProvider: { codeActionKinds: ['quickfix'] },
@@ -41,7 +41,7 @@ function request(handler) {
     }
 }
 const location = (a, n) => ({ uri: a.document.uri, range: a.range(n) })
-connection.onCompletion(request((a, i) => complete(a, i, snippets)))
+connection.onCompletion(request((a, i, p) => complete(a, i, snippets, p.context?.triggerCharacter)))
 connection.onHover(request(hover))
 connection.onSignatureHelp(request(signature))
 connection.onCodeAction(request((a, i, p) => {

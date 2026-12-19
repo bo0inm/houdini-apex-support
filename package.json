@@ -3,7 +3,7 @@
   "displayName": "Houdini APEX Script",
   "icon": "houdini_icon.png",
   "publisher": "local-houdini",
-  "version": "2026.12.17",
+  "version": "2026.12.19",
   "description": "Offline language support for Houdini APEX Script",
   "license": "Unlicense",
   "repository": {

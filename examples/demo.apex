@@ -6,3 +6,7 @@ result = twice(weight)
 graph = ApexGraphHandle()
 node = graph.addNode('ctrl', 'TransformObject')
 BindOutput(result)
+
+a = graph.addNode("a", "null")
+
+a.parent()

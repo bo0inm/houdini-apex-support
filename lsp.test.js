@@ -26,7 +26,57 @@ test('special functions retain typed hints without exposing node-only ports', ()
         assert.ok(!sig.label.includes('undefined'), name)
     }
     const text = 'BindInput('
-    assert.equal(signature(model(text), text.length).signatures[0].label, 'BindInput([value: T], [...])')
+    assert.equal(signature(model(text), text.length).signatures[0].label, 'BindInput([value: T], [preset: String], [preset_kwargs: Dict])')
+})
+test('preset values and dictionary keys respect quote and argument context', () => {
+    for (const call of ['BindInput(1, ', "addToMultiparm(m, 'x', 1, "]) {
+        const values = ['color','menu','vex','python','controlshapes','tags','attrib']
+        assert.deepEqual(labels(call + "preset='"), values)
+        assert.deepEqual(labels(call + 'preset="co'), values)
+        assert.deepEqual(labels(call + 'preset='), values)
+        const dict = call + 'preset_kwargs={'
+        assert.deepEqual(labels(dict + "'"), ['default_value','disable_when','hide_when','joins_with_next','label','prompt_text'])
+        assert.ok(!labels(dict + "'label':'Name', '").includes('label'))
+        assert.deepEqual(labels(dict + "'label':'"), [])
+        assert.equal(complete(model(dict), dict.length, true).find(i => i.label === 'label').insertText, "'label': ")
+    }
+})
+test('multiparm and input keyword selection opens the same preset suggestions', () => {
+    function suggestions(call, keyword) {
+        const prefix = call + ',\n    '
+        const items = complete(model(prefix + ')'), prefix.length, true)
+        const item = items.find(i => i.label === keyword + '=')
+        assert.equal(item.command.command, 'editor.action.triggerSuggest')
+        const insertion = item.insertText || item.label
+        const [before, after = ''] = insertion.split('$0')
+        const code = prefix + before + after + ')'
+        const offset = prefix.length + before.length
+        const options = complete(model(code), offset, true)
+        assert.ok(options.some(i => i.label === (keyword === 'preset' ? 'color' : 'label')))
+        const help = signature(model(code), offset)
+        return [options, help.signatures[0].parameters[help.activeParameter]]
+    }
+    for (const key of ['preset', 'preset_kwargs']) {
+        assert.deepEqual(suggestions("addToMultiparm(m, 'tint', (1, 2, 3)", key),
+            suggestions('BindInput((1, 2, 3)', key))
+    }
+})
+test('interface calls expose documented parameters', () => {
+    const options = labels("BindInput(1, preset='menu', ")
+    assert.ok(options.includes('preset_kwargs='))
+    assert.ok(!options.includes('preset='))
+    assert.ok(labels("addToFolder('UI', [a], ").includes('foldertype='))
+    assert.ok(labels("addToMultiparm(m, 'x', 0, ").includes('preset='))
+    for (const [text, active] of [
+        ["addToFolder('UI', [a, b], parent=", 'parent'],
+        ["addToMultiparm(m, 'x', ", 'default_value'],
+        ["BindInput(1, preset_kwargs=", 'preset_kwargs']
+    ]) {
+        const help = signature(model(text), text.length)
+        assert.ok(help.signatures[0].parameters[help.activeParameter].label.includes(active))
+    }
+    assert.equal(signature(model('bindMultiparm('), 14).signatures[0].parameters.length, 0)
+    for (const name of ['addToFolder','bindMultiparm','addToMultiparm']) assert.ok(labels('').includes(name))
 })
 test('every nodesList callback has a qualified signature and documentation', () => {
     const { nodes } = require('./nodesList.json')
@@ -39,6 +89,40 @@ test('every nodesList callback has a qualified signature and documentation', () 
         assert.ok(help?.signatures.some(s => s.documentation.value.includes(f.url) &&
             s.parameters.length === f.ports.length && !s.documentation.value.includes(': undefined')), source)
     }
+})
+test('each mapped overload uses its declared receiver and script parameter order', () => {
+    for (const row of require('./methods.json').methods.filter(r => r.group)) {
+        for (const type of row.receiver.split(' | ')) {
+            const source = 'obj: ' + type + ' = BindInput()\nobj.' + row.name + '('
+            const help = signature(model(source), source.length)
+            const expected = row.params.map(p => p.name)
+            assert.ok(help?.signatures.some(s =>
+                s.parameters.length === expected.length &&
+                s.parameters.every((p, i) => p.label.replace(/^\[/, '').split(':')[0] === expected[i]) &&
+                s.documentation.value.includes(row.source || row.url)), source)
+        }
+    }
+})
+test('namespace and object hints distinguish graph handles from variable names', () => {
+    for (const [prefix, first] of [
+        ['apex.graph.', 'graph: ApexGraphHandle'],
+        ['rig = ApexGraphHandle()\nrig.', 'name: String'],
+        ['ApexGraphHandle().', 'name: String']
+    ]) {
+        const call = prefix + 'addNode('
+        const item = complete(model(prefix), prefix.length, true).find(i => i.label === 'addNode')
+        assert.ok(item.detail.startsWith('addNode(' + first))
+        assert.ok(hover(model(call), prefix.length + 2).contents.value.includes('addNode(' + first))
+        assert.equal(signature(model(call), call.length).signatures[0].parameters[0].label, first)
+    }
+    for (const prefix of ['unknown.', 'obj = BindInput()\nobj.', 'graph: String = BindInput()\ngraph.', 'character.']) {
+        const call = prefix + 'addNode('
+        assert.ok(!labels(prefix).includes('addNode'))
+        assert.equal(signature(model(call), call.length), null)
+        assert.equal(hover(model(call), prefix.length + 2), null)
+    }
+    assert.ok(!labels('apex.graph.').includes('addWire'))
+    assert.ok(labels("rig = ApexGraphHandle()\nn = apex.graph.addNode(rig, 'a', 'b')\nn.").includes('port'))
 })
 test('node namespaces, object receivers, templates and mapped overloads', () => {
     for (const ns of ['graph', 'geo', 'string', 'array', 'rig']) assert.ok(labels('apex.').includes(ns))
@@ -131,7 +215,11 @@ test('SideFX typed hints in completion, signature and hover', () => {
     const all = require('./methods.json')
     for (const row of [...all.methods, ...all.specials]) assert.match(row.url, /^https:\/\/www\.sidefx\.com\/docs\/houdini\//)
     const port = "p=graph.getPort(n,'x')\np.connectPath("
-    assert.ok(signature(model(port), port.length).signatures[0].documentation.value.includes('**since：未注明**'))
+    assert.doesNotMatch(signature(model(port), port.length).signatures[0].documentation.value, /since：/)
+    assert.doesNotMatch(hover(model(port), port.indexOf('connectPath')).contents.value, /since：/)
+    const prefix = port.slice(0, port.indexOf('connectPath'))
+    const path = complete(model(prefix), prefix.length, true).find(i => i.label === 'connectPath')
+    assert.doesNotMatch(path.documentation.value, /since：/)
     const wire = complete(model('graph.'), 6, true).find(i => i.label === 'addWire')
     assert.match(wire.documentation.value, /srcport: ApexPortID/)
     assert.match(wire.documentation.value, /srcnode: ApexNodeID/)

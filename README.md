@@ -43,7 +43,9 @@ ctrl = graph.addNode('ctrl', 'TransformObject')
 port = ctrl.port('xform')
 ```
 
-上例中 `graph`、`ctrl`、`port` 分别按 `ApexGraphHandle`、`ApexNodeID`、`ApexPortID` 提示。接收者类型未知时展示合并候选。
+上例中 `graph`、`ctrl`、`port` 分别按 `ApexGraphHandle`、`ApexNodeID`、`ApexPortID` 提示。插件根据对象类型查找 [SideFX 函数映射](https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html)。类型未知时不提示映射方法。
+
+例如，定义 `rig = ApexGraphHandle()` 后，`rig.addNode('ctrl', 'TransformObject')` 的首个参数为 `name`。使用命名空间调用 `apex.graph.addNode(rig, 'ctrl', 'TransformObject')` 时，首个参数为 `graph`，提示保留原始节点的完整输入列表。
 
 按 `Shift+Alt+F` 格式化时，超过 `houdini-apex.formatting.maxLineLength` 的单行函数调用、参数声明、列表、字典和带括号的元组会展开为每行一项。默认行宽为 100，设为 0 可关闭自动换行。嵌套内容按展开后的行宽单独判断，字符串和注释保持完整。
 

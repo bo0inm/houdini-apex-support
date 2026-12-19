@@ -10,9 +10,34 @@ const globals = new Map([
 const catalog = require('./methods.json')
 const {namespaces,receivers,alias}=require('./node-catalog')
 // Language constructs do not have a one-to-one node port mapping.
+const presets = {
+    color:'颜色', menu:'菜单', vex:'VEX 代码', python:'Python 代码',
+    controlshapes:'控制器形状', tags:'标签', attrib:'属性'
+}
+const presetKeys = {
+    default_value:'默认值（请确认当前版本支持此字典键）',
+    disable_when:'禁用条件（String）', hide_when:'隐藏条件（String）',
+    joins_with_next:'设为 1 时与下一参数同行显示（Int）',
+    label:'显示名称（String）', prompt_text:'字符串输入框提示（String）'
+}
+const presetOptions = [
+    {name:'preset',type:'String',optional:true,doc:'参数界面预设可选 ' + Object.keys(presets).join('、')},
+    {name:'preset_kwargs',type:'Dict',optional:true,doc:'字典键提示包括 ' + Object.keys(presetKeys).join('、')}
+]
 const usage={
     BindInput:['定义图输入，可用默认值或类型注解指定类型。','T 或多个输入值',
-        {name:'value',type:'T',optional:true},{name:'...',optional:true}],
+        {name:'value',type:'T',optional:true,doc:'输入默认值。使用类型注解时可省略。'},
+        ...presetOptions],
+    addToFolder:['将已绑定的输入放入参数文件夹。','无独立返回值',
+        {name:'folder_name',type:'String',doc:'文件夹名称。'},
+        {name:'list_of_inputs',type:'List',doc:'由 BindInput 绑定的变量列表，例如 [a, b]。'},
+        {name:'foldertype',type:'String',optional:true,doc:'默认为 folder_tabs，也可选 folder_simple、folder_collapsible 或 folder_radio。'},
+        {name:'parent',type:'String',optional:true,doc:'父文件夹路径，例如 Top/Mid。缺失的文件夹会自动创建。'}],
+    bindMultiparm:['创建多重参数，无需传参。用 addToMultiparm 添加元素。','多重参数变量'],
+    addToMultiparm:['向多重参数添加元素。','无独立返回值',
+        {name:'multiparm',type:'Multiparm',doc:'bindMultiparm() 创建的变量。'},
+        {name:'variable_name',type:'String',doc:'元素的变量名。'},
+        {name:'default_value',type:'T',doc:'元素默认值。'},...presetOptions],
     BindOutput:['将变量公开为图输出。','无独立返回值',{name:'value',type:'T'},{name:'...',optional:true}],
     range:['生成从 0 开始的循环索引。','循环索引（Int）',{name:'count',type:'Int'}],
     enumerate:['遍历数组时同时获取索引和值。','索引和元素',{name:'array',type:'Array'}],
@@ -27,10 +52,22 @@ const functions=catalog.specials.map(meta=>{
     const [doc,returnHint,...ports]=usage[meta.name]
     return {...meta,doc,returnHint,ports}
 })
-const methods=[]
+const mappedByType = new Map()
+const mappedNames = new Set()
 for(const entry of catalog.methods) {
     const f=alias(entry)
-    if(f.group) methods.push(f)
+    if(f.group) {
+        mappedNames.add(f.name)
+        for (const receiver of f.receiver.split(' | ')) {
+            if (!mappedByType.has(receiver)) mappedByType.set(receiver, [])
+            const narrow = type => type === f.receiver ? receiver : type
+            mappedByType.get(receiver).push({
+                ...f, receiver, result: narrow(f.result),
+                ports: f.ports.map(p => ({...p, type: narrow(p.type)})),
+                returns: f.returns.map(p => ({...p, type: narrow(p.type)}))
+            })
+        }
+    }
     else {
         const ns=f.ns||'apex'
         if(!namespaces.has(ns)) namespaces.set(ns,[])
@@ -43,15 +80,13 @@ const modules=[...namespaces.keys()].filter(k=>k!=='apex').map(k=>k.slice(5)).so
 
 for(const type of receivers.keys()) if(/^[A-Z]/.test(type)&&!types.includes(type)) types.push(type)
 const indexed=new Map()
-for(const type of new Set([...receivers.keys(),...types])) {
-    const mapped=methods.filter(f=>f.receiver?.split(' | ').includes(type)).map(f=>
-        f.result===f.receiver && f.receiver.includes(' | ')?{...f,result:type}:f)
+for(const type of new Set([...receivers.keys(),...mappedByType.keys()])) {
+    const mapped=mappedByType.get(type)||[]
     const names=new Set(mapped.map(f=>f.name))
     indexed.set(type,[...mapped,...(receivers.get(type)||[]).filter(f=>!names.has(f.name))])
 }
-function members(path,type,bound=false) {
-    if(path==='apex'||path.startsWith('apex.')) return namespaces.get(path)||[]
-    if(!bound && !type && modules.includes(path)) return []
-    return type?indexed.get(type)||[]:methods
+function members(path,type) {
+    if (type) return indexed.get(type) || []
+    return namespaces.get(path) || []
 }
-module.exports={words,types,functions,globals,members,modules}
+module.exports={words,types,functions,globals,members,modules,presets,presetKeys,mappedNames}

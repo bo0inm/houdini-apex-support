@@ -32,7 +32,7 @@ function details(f) {
     else lines.push('**返回值**：' + (f.returnHint || (f.inPlace?.length ? '无独立输出' : '官网未注明')))
     if (f.inPlace?.length) lines.push('原地更新：' + f.inPlace.map(quote).join('、'))
     if (f.note) lines.push(escape(f.note))
-    lines.push('**since：' + (f.since || '未注明') + '**')
+    if (f.since) lines.push('**since：' + f.since + '**')
     lines.push('[SideFX 官方文档](' + f.url + ')' + (f.source && f.source !== f.url ? ' · [相关文档](' + f.source + ')' : ''))
     return lines.join('\n\n')
 }

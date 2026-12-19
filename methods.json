@@ -1933,6 +1933,18 @@
       "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptinterfaces.html"
     },
     {
+      "name": "addToFolder",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptinterfaces.html"
+    },
+    {
+      "name": "bindMultiparm",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptinterfaces.html"
+    },
+    {
+      "name": "addToMultiparm",
+      "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptinterfaces.html"
+    },
+    {
       "name": "BindOutput",
       "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptgraphs.html#graphinputs"
     }

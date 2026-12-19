@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Unlicense
 
 const { parser } = require('@lezer/python')
-const { globals, functions, members, types, modules } = require('./language')
+const { globals, functions, members, types, modules, mappedNames } = require('./language')
 const { matching, specialize } = require('./node-catalog')
 
 function children(node) {
@@ -41,7 +41,10 @@ function analyze(document) {
             symbol = { name, type, fn, decl: n, scope, refs: [] }
             scope.names.set(name, symbol)
         } else {
-            if (!symbol.decl) symbol.decl = n
+            if (!symbol.decl) {
+                symbol.decl = n
+                symbol.type = type
+            }
             if (!symbol.type) symbol.type = type
         }
         reference(symbol, n)
@@ -55,7 +58,7 @@ function analyze(document) {
     for (const [name, type] of globals) root.names.set(name, { name, type, refs: [], scope: root })
     function memberList(base, scope) {
         const path = text(base)
-        return members(path, infer(base, scope), !!findScope(scope, path))
+        return members(path, infer(base, scope))
     }
     function signatures(target, scope) {
         if (target?.name === 'MemberExpression') {
@@ -107,7 +110,9 @@ function analyze(document) {
                 if (types.includes(name)) return name
                 if (name === 'range') return 'IntArray'
                 if (name === 'BindInput') {
-                    const args = argumentsOf(n.lastChild).map(a => infer(a, s))
+                    const args = argumentsOf(n.lastChild)
+                        .filter(a => a.prevSibling?.name !== 'AssignOp' || !['preset', 'preset_kwargs'].includes(text(a.prevSibling.prevSibling)))
+                        .map(a => infer(a, s))
                     return args.length > 1 ? args : args[0]
                 }
                 const fn = signatures(target, s)[0]
@@ -189,8 +194,7 @@ function analyze(document) {
             if (!fn && n.firstChild.name === 'MemberExpression' && n.firstChild.lastChild.name === 'PropertyName') {
                 const base = n.firstChild.firstChild, prop = n.firstChild.lastChild
                 const type = infer(base, s)
-                if (['ApexGraphHandle', 'ApexNodeID', 'ApexPortID'].includes(type) &&
-                    members('', undefined).some(m => m.name === text(prop) && ['Graph', 'Node', 'Port'].includes(m.group))) {
+                if (typeof type === 'string' && mappedNames.has(text(prop))) {
                     report(prop, type + ' 不匹配已收录的方法 ' + text(prop), 2)
                 }
             }
