@@ -138,7 +138,7 @@ function analyze(document) {
             const name = n.getChild('VariableName'), list = n.getChild('ParamList'), body = n.getChild('Body')
             if (name && list && body) {
                 const fn = {
-                    name: text(name), args: text(list).slice(1, -1), doc: '当前文件函数', params: [],
+                    name: text(name), args: text(list).slice(1, -1), doc: 'Function defined in this file', params: [],
                     result: text(n.getChild('TypeDef')?.getChild('VariableName')) || undefined
                 }
                 define(s, name, undefined, fn)

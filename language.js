@@ -11,42 +11,42 @@ const catalog = require('./methods.json')
 const {namespaces,receivers,alias}=require('./node-catalog')
 // Language constructs do not have a one-to-one node port mapping.
 const presets = {
-    color:'颜色', menu:'菜单', vex:'VEX 代码', python:'Python 代码',
-    controlshapes:'控制器形状', tags:'标签', attrib:'属性'
+    color:'Color', menu:'Menu', vex:'VEX code', python:'Python code',
+    controlshapes:'Control shapes', tags:'Tags', attrib:'Attribute'
 }
 const presetKeys = {
-    default_value:'默认值（请确认当前版本支持此字典键）',
-    disable_when:'禁用条件（String）', hide_when:'隐藏条件（String）',
-    joins_with_next:'设为 1 时与下一参数同行显示（Int）',
-    label:'显示名称（String）', prompt_text:'字符串输入框提示（String）'
+    default_value:'Default value (check whether your version supports this key)',
+    disable_when:'Disable condition (String)', hide_when:'Hide condition (String)',
+    joins_with_next:'Set to 1 to display the next parameter on the same line (Int)',
+    label:'Display name (String)', prompt_text:'String input prompt (String)'
 }
 const presetOptions = [
-    {name:'preset',type:'String',optional:true,doc:'参数界面预设可选 ' + Object.keys(presets).join('、')},
-    {name:'preset_kwargs',type:'Dict',optional:true,doc:'字典键提示包括 ' + Object.keys(presetKeys).join('、')}
+    {name:'preset',type:'String',optional:true,doc:'Available parameter presets: ' + Object.keys(presets).join(', ')},
+    {name:'preset_kwargs',type:'Dict',optional:true,doc:'Suggested dictionary keys: ' + Object.keys(presetKeys).join(', ')}
 ]
 const usage={
-    BindInput:['定义图输入，可用默认值或类型注解指定类型。','T 或多个输入值',
-        {name:'value',type:'T',optional:true,doc:'输入默认值。使用类型注解时可省略。'},
+    BindInput:['Defines a graph input. Set its type with a default value or type annotation.','T or multiple input values',
+        {name:'value',type:'T',optional:true,doc:'Default input value. Optional with a type annotation.'},
         ...presetOptions],
-    addToFolder:['将已绑定的输入放入参数文件夹。','无独立返回值',
-        {name:'folder_name',type:'String',doc:'文件夹名称。'},
-        {name:'list_of_inputs',type:'List',doc:'由 BindInput 绑定的变量列表，例如 [a, b]。'},
-        {name:'foldertype',type:'String',optional:true,doc:'默认为 folder_tabs，也可选 folder_simple、folder_collapsible 或 folder_radio。'},
-        {name:'parent',type:'String',optional:true,doc:'父文件夹路径，例如 Top/Mid。缺失的文件夹会自动创建。'}],
-    bindMultiparm:['创建多重参数，无需传参。用 addToMultiparm 添加元素。','多重参数变量'],
-    addToMultiparm:['向多重参数添加元素。','无独立返回值',
-        {name:'multiparm',type:'Multiparm',doc:'bindMultiparm() 创建的变量。'},
-        {name:'variable_name',type:'String',doc:'元素的变量名。'},
-        {name:'default_value',type:'T',doc:'元素默认值。'},...presetOptions],
-    BindOutput:['将变量公开为图输出。','无独立返回值',{name:'value',type:'T'},{name:'...',optional:true}],
-    range:['生成从 0 开始的循环索引。','循环索引（Int）',{name:'count',type:'Int'}],
-    enumerate:['遍历数组时同时获取索引和值。','索引和元素',{name:'array',type:'Array'}],
-    print:['输出日志。','无独立返回值',{name:'value',type:'任意类型'},{name:'...',optional:true}],
-    warning:['输出警告。','无独立返回值',{name:'message',type:'String'}],
-    error:['配合 raise 抛出错误。','配合 raise 使用',{name:'message',type:'String'}],
-    ApexGraphHandle:['创建 APEX 图句柄。','ApexGraphHandle'],
-    BeginMetadata:['设置块起始节点的元数据。','无独立返回值',{name:'**metadata',type:'关键字参数'}],
-    EndMetadata:['设置块结束节点的元数据。','无独立返回值',{name:'**metadata',type:'关键字参数'}]
+    addToFolder:['Groups bound inputs in a parameter folder.','No separate return value',
+        {name:'folder_name',type:'String',doc:'Folder name.'},
+        {name:'list_of_inputs',type:'List',doc:'Variables bound with BindInput, e.g. [a, b].'},
+        {name:'foldertype',type:'String',optional:true,doc:'Defaults to folder_tabs. Other options are folder_simple, folder_collapsible and folder_radio.'},
+        {name:'parent',type:'String',optional:true,doc:'Parent folder path, e.g. Top/Mid. Missing folders are created automatically.'}],
+    bindMultiparm:['Creates a multiparm without arguments. Use addToMultiparm to add elements.','Multiparm variable'],
+    addToMultiparm:['Adds an element to a multiparm.','No separate return value',
+        {name:'multiparm',type:'Multiparm',doc:'Variable created by bindMultiparm().'},
+        {name:'variable_name',type:'String',doc:'Element variable name.'},
+        {name:'default_value',type:'T',doc:'Default element value.'},...presetOptions],
+    BindOutput:['Exposes variables as graph outputs.','No separate return value',{name:'value',type:'T'},{name:'...',optional:true}],
+    range:['Generates loop indices starting at zero.','Loop index (Int)',{name:'count',type:'Int'}],
+    enumerate:['Iterates over array indices and values.','Index and element',{name:'array',type:'Array'}],
+    print:['Logs a message.','No separate return value',{name:'value',type:'Any'},{name:'...',optional:true}],
+    warning:['Logs a warning.','No separate return value',{name:'message',type:'String'}],
+    error:['Raises an error when used with raise.','Use with raise',{name:'message',type:'String'}],
+    ApexGraphHandle:['Creates an APEX graph handle.','ApexGraphHandle'],
+    BeginMetadata:['Sets metadata on the block start node.','No separate return value',{name:'**metadata',type:'Keyword arguments'}],
+    EndMetadata:['Sets metadata on the block end node.','No separate return value',{name:'**metadata',type:'Keyword arguments'}]
 }
 const functions=catalog.specials.map(meta=>{
     const [doc,returnHint,...ports]=usage[meta.name]

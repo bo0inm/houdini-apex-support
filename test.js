@@ -5,7 +5,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 test('APEX Script file associations', () => {
     const language = require('./package.json').contributes.languages.find(l => l.id === 'houdini-apex')
-    for (const ext of ['.apex', '.apexscript', '.py']) assert.ok(language.extensions.includes(ext))
+    assert.deepEqual(language.extensions, ['.apex', '.apexscript'])
 })
 test('real TextMate tokenization', async () => {
     const tm = require('vscode-textmate'), onig = require('vscode-oniguruma')

@@ -19,7 +19,6 @@ connection.onInitialize(({ capabilities }) => {
             completionProvider: { triggerCharacters: ['.', '=', "'", '"', '{', ','] },
             signatureHelpProvider: { triggerCharacters: ['(', ','] },
             hoverProvider: true, definitionProvider: true, referencesProvider: true,
-            codeActionProvider: { codeActionKinds: ['quickfix'] },
             renameProvider: { prepareProvider: true }, documentFormattingProvider: true
         }
     }
@@ -44,17 +43,6 @@ const location = (a, n) => ({ uri: a.document.uri, range: a.range(n) })
 connection.onCompletion(request((a, i, p) => complete(a, i, snippets, p.context?.triggerCharacter)))
 connection.onHover(request(hover))
 connection.onSignatureHelp(request(signature))
-connection.onCodeAction(request((a, i, p) => {
-    if (p.context.only && !p.context.only.includes('quickfix')) return []
-    return a.diagnostics.filter(d => d.code === 'missing-apex-prefix' &&
-        a.document.offsetAt(d.range.start) <= a.document.offsetAt(p.range.end) &&
-        a.document.offsetAt(d.range.end) >= a.document.offsetAt(p.range.start)
-    ).map(d => ({
-        title: '补全命名空间 apex.' + a.document.getText(d.range),
-        kind: 'quickfix', isPreferred: true, diagnostics: [d],
-        edit: { changes: { [a.document.uri]: [{ range: { start: d.range.start, end: d.range.start }, newText: 'apex.' }] } }
-    }))
-}))
 connection.onDefinition(request((a, i) => {
     const decl = a.at(i).symbol?.decl
     return decl ? location(a, decl) : null

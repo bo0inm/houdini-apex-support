@@ -28,7 +28,7 @@ for (const node of nodes) {
     const returns = node.outputs.filter(p => !p.inPlace).map(port)
     const f = {
         name, ns, node: node.name, ports, returns, result: outputType(returns),
-        doc: node.doc || '节点列表未提供描述。', url: node.url, since: node.since,
+        doc: node.doc || 'No description available.', url: node.url, since: node.since,
         inPlace: node.outputs.filter(p => p.inPlace).map(p => p.name),
         template: template === 'T>', raw: true
     }

@@ -4,7 +4,7 @@
   "icon": "houdini_icon.png",
   "publisher": "local-houdini",
   "version": "2026.12.19",
-  "description": "Offline language support for Houdini APEX Script",
+  "description": "Offline Houdini APEX Script language support with syntax highlighting, intelligent completion, hover documentation, diagnostics and formatting.",
   "license": "Unlicense",
   "repository": {
     "type": "git",
@@ -40,8 +40,7 @@
         ],
         "extensions": [
           ".apex",
-          ".apexscript",
-          ".py"
+          ".apexscript"
         ],
         "configuration": "./language.json"
       }

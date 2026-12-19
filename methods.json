@@ -246,7 +246,7 @@
       "since": "20.0",
       "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graph--Compile.html",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#graphfunctions",
-      "note": "未提供 doinvoke 时默认为 True。"
+      "note": "doinvoke defaults to True."
     },
     {
       "group": "Graph",
@@ -748,7 +748,7 @@
       "since": "20.5",
       "url": "https://www.sidefx.com/docs/houdini/nodes/apex/graphutils--NodeName.html",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#nodefunctions",
-      "note": "映射表写作 graph::NodeName；类型和版本参考 graphutils::NodeName。"
+      "note": "The mapping lists graph::NodeName. Types and version follow graphutils::NodeName."
     },
     {
       "group": "Node",
@@ -1147,13 +1147,13 @@
           "doc": ""
         }
       ],
-      "doc": "跨子网层级连接两个端口，可指定新建连接端口的名称。",
+      "doc": "Connects two ports across subnet levels. You can name the new connection ports.",
       "returns": [],
       "inPlace": [],
       "since": null,
       "url": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#portfunctions",
-      "note": "映射页提供用例，未找到独立节点页。"
+      "note": "See the mapping page for examples. No separate node page was found."
     },
     {
       "group": "Port",
@@ -1456,7 +1456,7 @@
       "since": "18.5",
       "url": "https://www.sidefx.com/docs/houdini/nodes/sop/kinefx--computetransform.html",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
-      "note": "参数类型依据映射页的调用示例，版本指底层 SOP。"
+      "note": "Parameter types follow the mapping examples. The version refers to the underlying SOP."
     },
     {
       "group": "Data",
@@ -1606,7 +1606,7 @@
       "since": "20.0",
       "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Invert.html",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
-      "note": "原地修改矩阵，无需另行赋值。"
+      "note": "Modifies the matrix in place. No assignment is needed."
     },
     {
       "group": "Data",
@@ -1653,7 +1653,7 @@
       "since": "20.0",
       "url": "https://www.sidefx.com/docs/houdini/nodes/apex/Normalize.html",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctionmappings.html#datafunctions",
-      "note": "原地归一化；赋值时返回向量原长度。"
+      "note": "Normalizes the vector in place. When assigned, returns the original length."
     },
     {
       "group": "Data",
@@ -1768,7 +1768,7 @@
       "since": "21.0",
       "url": "https://www.sidefx.com/docs/houdini/nodes/apex/component--GetRig.html",
       "source": "https://www.sidefx.com/docs/houdini/nodes/apex/component--GetRig.html",
-      "note": "脚本头部通常接收 graph_name 和 graph；节点还提供 invert_graph。"
+      "note": "The script header typically receives graph_name and graph. The node also provides invert_graph."
     },
     {
       "name": "sine",
@@ -1827,7 +1827,7 @@
       "since": "20.0",
       "url": "https://www.sidefx.com/docs/houdini/nodes/apex/array--Append.html",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html",
-      "note": "原地追加字符串；底层节点另有 index 输出。"
+      "note": "Appends to the string in place. The underlying node also outputs index."
     },
     {
       "ns": "apex.sop",
@@ -1852,7 +1852,7 @@
       "since": null,
       "url": "https://www.sidefx.com/docs/houdini/nodes/sop/box.html",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html",
-      "note": "仅列示例调用形式；版本指底层 SOP。"
+      "note": "Only the example signature is shown. The version refers to the underlying SOP."
     },
     {
       "ns": "apex.sop",
@@ -1883,7 +1883,7 @@
       "since": "18.0",
       "url": "https://www.sidefx.com/docs/houdini/nodes/sop/copytopoints.html",
       "source": "https://www.sidefx.com/docs/houdini/character/kinefx/apexscriptfunctions.html",
-      "note": "仅列示例调用形式；版本指底层 SOP。"
+      "note": "Only the example signature is shown. The version refers to the underlying SOP."
     }
   ],
   "specials": [

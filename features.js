@@ -5,7 +5,7 @@ const { CompletionItemKind: K, ResponseError, ErrorCodes } = require('vscode-lan
 const { words, types, functions, globals, modules, members, presets, presetKeys } = require('./language')
 const { children, enclosing, findScope } = require('./analysis')
 const { label, details, parameters, markdown } = require('./hints')
-const describe = s => s.fn ? label(s.fn) : s.name + ': ' + (s.type || '未知类型')
+const describe = s => s.fn ? label(s.fn) : s.name + ': ' + (s.type || 'Unknown type')
 
 function presetCompletions(a, list, offset) {
     if (!list || !['BindInput', 'addToMultiparm'].includes(a.text(list.parent.firstChild))) return
@@ -59,7 +59,7 @@ function complete(a, offset, snippets, trigger) {
         if (insertCall) {
             item.insertText = name + '($0)'
             item.insertTextFormat = 2
-            item.command = { title: '参数提示', command: 'editor.action.triggerParameterHints' }
+            item.command = { title: 'Parameter hints', command: 'editor.action.triggerParameterHints' }
         }
     }
     const member = enclosing(node, 'MemberExpression')
@@ -71,7 +71,7 @@ function complete(a, offset, snippets, trigger) {
         for (let s = scope; s; s = s.parent) for (const sym of s.names.values()) {
             if (sym.decl?.from > offset || items.has(sym.name)) continue
             if (sym.fn) callable(sym.fn, K.Function)
-            else add(sym.name, K.Variable, describe(sym), sym.decl ? undefined : 'Houdini 隐式变量')
+            else add(sym.name, K.Variable, describe(sym), sym.decl ? undefined : 'Implicit Houdini variable')
         }
         for (const f of functions) if (!items.has(f.name)) callable(f, K.Function)
         for (const t of types) add(t, K.Class)
@@ -97,7 +97,7 @@ function complete(a, offset, snippets, trigger) {
                             item.insertText = 'preset_kwargs={$0}'
                             item.insertTextFormat = 2
                         }
-                        item.command = { title: '显示预设选项', command: 'editor.action.triggerSuggest' }
+                        item.command = { title: 'Show preset options', command: 'editor.action.triggerSuggest' }
                     }
                 }
             }

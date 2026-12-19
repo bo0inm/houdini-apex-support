@@ -87,41 +87,41 @@ function build(row, pages) {
     }
     if (name === 'normalize') {
         returns = returns.filter(p => p.name === 'length')
-        note = '原地归一化；赋值时返回向量原长度。'
+        note = 'Normalizes the vector in place. When assigned, returns the original length.'
     }
     if (name === 'normalized') returns = returns.filter(p => p.name === 'normalized')
     if (name === 'invert') {
         receiver = 'Matrix4'
-        note = '原地修改矩阵，无需另行赋值。'
+        note = 'Modifies the matrix in place. No assignment is needed.'
         returns = [{ name: 'result', type: receiver }]
     }
     if (name === 'matrixToRotateTo') returns = [{ name: 'result', type: 'Matrix4' }]
     if (name === 'computeTransform') {
         receiver = 'Geometry'
         params[0].type = 'Int'
-        note = '参数类型依据映射页的调用示例，版本指底层 SOP。'
+        note = 'Parameter types follow the mapping examples. The version refers to the underlying SOP.'
     }
-    if (name === 'getRig') note = '脚本头部通常接收 graph_name 和 graph；节点还提供 invert_graph。'
+    if (name === 'getRig') note = 'The script header typically receives graph_name and graph. The node also provides invert_graph.'
     if (name === 'append_String') {
         params[0].type = 'StringArray'
         params[1].type = 'String'
         returns = [{ name: 'array', type: 'StringArray' }]
-        note = '原地追加字符串；底层节点另有 index 输出。'
+        note = 'Appends to the string in place. The underlying node also outputs index.'
     }
-    if (name === 'name' && row.mapping !== node) note = '映射表写作 graph::NodeName；类型和版本参考 graphutils::NodeName。'
-    if (name === 'connectPath') note = '映射页提供用例，未找到独立节点页。'
+    if (name === 'name' && row.mapping !== node) note = 'The mapping lists graph::NodeName. Types and version follow graphutils::NodeName.'
+    if (name === 'connectPath') note = 'See the mapping page for examples. No separate node page was found.'
     if (name === 'debug') {
         params[0].optional = true
-        note = '未提供 doinvoke 时默认为 True。'
+        note = 'doinvoke defaults to True.'
     }
     if (ns === 'apex.sop') {
-        note = '仅列示例调用形式；版本指底层 SOP。'
+        note = 'Only the example signature is shown. The version refers to the underlying SOP.'
         if (name === 'copytopoints') params[0].type = 'Geometry'
         returns = [{ name: 'geometry', type: 'Geometry' }]
     }
     return {
         group, ns, name, node, receiver: group ? receiver : undefined, params,
-        doc: doc || '跨子网层级连接两个端口，可指定新建连接端口的名称。',
+        doc: doc || 'Connects two ports across subnet levels. You can name the new connection ports.',
         returns, inPlace: outputs.filter(p => p.inPlace).map(p => p.name), since, url, source, note
     }
 }

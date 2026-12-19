@@ -208,18 +208,18 @@ test('SideFX typed hints in completion, signature and hover', () => {
     const item = complete(model('graph.'), 6, true).find(i => i.label === 'addNode')
     for (const doc of [item.documentation, sig.documentation, hover(a, 8).contents]) {
         assert.equal(doc.kind, 'markdown')
-        assert.doesNotMatch(doc.value, /底层节点自|Houdini 22\.0 文档/)
-        for (const term of ['Adds a node', 'ApexGraphHandle', 'callback: String', 'nodeid: ApexNodeID', '**since：20.0**', 'https://www.sidefx.com/docs/houdini/nodes/apex/graph--AddNode.html'])
+        assert.doesNotMatch(doc.value, /[\u4e00-\u9fff]/)
+        for (const term of ['Adds a node', 'ApexGraphHandle', 'callback: String', 'nodeid: ApexNodeID', '**Since: 20.0**', 'https://www.sidefx.com/docs/houdini/nodes/apex/graph--AddNode.html'])
             assert.ok(doc.value.includes(term), term)
     }
     const all = require('./methods.json')
     for (const row of [...all.methods, ...all.specials]) assert.match(row.url, /^https:\/\/www\.sidefx\.com\/docs\/houdini\//)
     const port = "p=graph.getPort(n,'x')\np.connectPath("
-    assert.doesNotMatch(signature(model(port), port.length).signatures[0].documentation.value, /since：/)
-    assert.doesNotMatch(hover(model(port), port.indexOf('connectPath')).contents.value, /since：/)
+    assert.doesNotMatch(signature(model(port), port.length).signatures[0].documentation.value, /Since: /)
+    assert.doesNotMatch(hover(model(port), port.indexOf('connectPath')).contents.value, /Since: /)
     const prefix = port.slice(0, port.indexOf('connectPath'))
     const path = complete(model(prefix), prefix.length, true).find(i => i.label === 'connectPath')
-    assert.doesNotMatch(path.documentation.value, /since：/)
+    assert.doesNotMatch(path.documentation.value, /Since: /)
     const wire = complete(model('graph.'), 6, true).find(i => i.label === 'addWire')
     assert.match(wire.documentation.value, /srcport: ApexPortID/)
     assert.match(wire.documentation.value, /srcnode: ApexNodeID/)
@@ -311,6 +311,7 @@ test('real IPC language server lifecycle and incremental changes', { timeout: 10
     }
     const init = await request('initialize', { processId: process.pid, rootUri: null, capabilities: { workspace: { configuration: true } } })
     assert.ok(init.capabilities.renameProvider.prepareProvider)
+    assert.equal(init.capabilities.codeActionProvider, undefined)
     notify('initialized', {})
     const text = "n=graph.addNode('ctrl','TransformObject')\nn.name()\n"
     const doc = { uri }, position = { line: 1, character: 0 }
@@ -328,7 +329,7 @@ test('real IPC language server lifecycle and incremental changes', { timeout: 10
     const help = await request('textDocument/signatureHelp', { ...query, position: { line: 0, character: text.indexOf(',') + 1 } })
     assert.equal(help.activeParameter, 1)
     assert.equal(help.signatures[0].parameters[1].label, 'callback: String')
-    assert.ok(help.signatures[0].documentation.value.includes('**since：20.0**'))
+    assert.ok(help.signatures[0].documentation.value.includes('**Since: 20.0**'))
     const edits = await request('textDocument/formatting', { textDocument: doc, options: { tabSize: 4, insertSpaces: true } })
     assert.equal(TextDocument.applyEdits(model(text).document, edits),
         "n = graph.addNode(\n    'ctrl',\n    'TransformObject'\n)\nn.name()\n")
@@ -339,8 +340,7 @@ test('real IPC language server lifecycle and incremental changes', { timeout: 10
     const bare = 'geo.numPoints(character)'
     notify('textDocument/didChange', { textDocument: { uri, version: 3 }, contentChanges: [{ text: bare }] })
     const errors = await next
-    const fixes = await request('textDocument/codeAction', { textDocument: doc, range: errors[0].range, context: { diagnostics: errors } })
-    assert.equal(TextDocument.applyEdits(model(bare).document, fixes[0].edit.changes[uri]), 'apex.' + bare)
+    assert.equal(errors[0].code, 'missing-apex-prefix')
     next = diagnostics()
     notify('textDocument/didClose', { textDocument: doc })
     assert.deepEqual(await next, [])
