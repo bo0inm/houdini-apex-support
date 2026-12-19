@@ -13,8 +13,35 @@ const model = text => analyze(TextDocument.create(uri, 'houdini-apex', 1, text))
 function labels(text) {
     return complete(model(text), text.length, true).map(i => i.label)
 }
-test('debug example is readable and passes static checks', () => {
-    const source = require('node:fs').readFileSync(require.resolve('./examples/demo.apex'), 'utf8')
+test('line moves keep indentation even when autoIndent is overridden to full', () => {
+    // VS Code skips move-line reindentation when the language has no indentationRules.
+    assert.equal(require('./language.json').indentationRules, undefined)
+})
+test('APEX uses four-space indentation and indents after block headers', () => {
+    const settings = require('./package.json').contributes.configurationDefaults['[houdini-apex]']
+    assert.equal(settings['editor.autoIndent'], 'advanced')
+    assert.equal(settings['editor.tabSize'], 4)
+    assert.equal(settings['editor.insertSpaces'], true)
+    const indent = line => require('./language.json').onEnterRules.some(rule =>
+        rule.action.indent === 'indent' && new RegExp(rule.beforeText).test(line))
+    assert.ok(indent('    if Bool(a):'))
+    assert.ok(!indent('    print("a")'))
+})
+test('graph example passes static checks and provides node methods', () => {
+    const source = [
+        'def twice(value: Float):',
+        '    return value * 2.0',
+        '',
+        'weight = BindInput(0.5)',
+        'result = twice(weight)',
+        'graph = ApexGraphHandle()',
+        "node = graph.addNode('ctrl', 'TransformObject')",
+        'BindOutput(result)',
+        '',
+        'a = graph.addNode("a", "null")',
+        '',
+        'a.parent()'
+    ].join('\n')
     assert.deepEqual(model(source).diagnostics, [])
     assert.ok(labels(source + '\nnode.').includes('port'))
 })
@@ -77,6 +104,26 @@ test('interface calls expose documented parameters', () => {
     }
     assert.equal(signature(model('bindMultiparm('), 14).signatures[0].parameters.length, 0)
     for (const name of ['addToFolder','bindMultiparm','addToMultiparm']) assert.ok(labels('').includes(name))
+})
+test('dynamic node ports support hover, chaining and assignment', () => {
+    for (const prop of ['xform_in', 'result_out']) {
+        const src = 'node: ApexNodeID\np = node.' + prop
+        assert.match(hover(model(src), src.length - 1).contents.value, /ApexPortID/)
+        assert.ok(labels(src + '.').includes('connect'))
+        assert.ok(labels(src + '\np.').includes('connect'))
+    }
+    assert.ok(!labels('node: Dict\nnode.xform_in.').includes('connect'))
+    assert.ok(!labels('node: ApexNodeID\nnode.xform_input.').includes('connect'))
+})
+test('Multiparm exposes DictArray methods and yields Dict elements', () => {
+    const src = 'rows = bindMultiparm()\n'
+    assert.match(signature(model(src), 21).signatures[0].label, /Multiparm/)
+    assert.deepEqual(labels(src + 'rows.'), labels('rows = [{}]\nrows.'))
+    const dict = labels('row = {}\nrow.')
+    assert.ok(dict.length)
+    assert.deepEqual(labels(src + 'rows[0].'), dict)
+    assert.deepEqual(labels(src + 'for row in rows:\n    row.'), dict)
+    assert.deepEqual(model(src + 'items: DictArray = rows').diagnostics, [])
 })
 test('every nodesList callback has a qualified signature and documentation', () => {
     const { nodes } = require('./nodesList.json')

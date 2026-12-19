@@ -135,6 +135,10 @@ function hover(a, offset) {
     const target = token.name === 'PropertyName' ? token.parent : token
     if (symbol) return { contents: { kind: 'plaintext', value: describe(symbol) }, range: a.range(token) }
     const lines = a.signatures(target, scope).map(f => '`' + label(f) + '`\n\n' + details(f))
+    if (!lines.length && token.name === 'PropertyName') {
+        const type = a.infer(target, scope)
+        if (type) return { contents: { kind: 'plaintext', value: a.text(token) + ': ' + type }, range: a.range(token) }
+    }
     return lines.length ? { contents: markdown(lines.join('\n\n---\n\n')), range: a.range(token) } : null
 }
 function rename(a, offset, newName) {

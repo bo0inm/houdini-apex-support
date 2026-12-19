@@ -20,7 +20,12 @@ function argumentsOf(list) {
     return children(list).filter(n => !['(', ')', ',', 'AssignOp', '⚠'].includes(n.name) && n.nextSibling?.name !== 'AssignOp')
 }
 const numeric = t => t === 'Int' || t === 'Float'
-const mismatch = (a, b) => a && b && a !== b && !(a === 'Float' && b === 'Int')
+const mismatch = (a, b) => a && b && a !== b && !(a === 'Float' && b === 'Int') &&
+    !(a === 'DictArray' && b === 'Multiparm')
+function elementType(type) {
+    if (type === 'Multiparm') return 'Dict'
+    if (typeof type === 'string' && type.endsWith('Array')) return type.slice(0, -5)
+}
 
 function analyze(document) {
     const source = document.getText(), tree = parser.parse(source)
@@ -92,8 +97,12 @@ function analyze(document) {
             }
             case 'MemberExpression': {
                 if (n.lastChild.name === 'Subscript') {
-                    const t = infer(n.firstChild, s)
-                    if (typeof t === 'string' && t.endsWith('Array')) return t.slice(0, -5)
+                    return elementType(infer(n.firstChild, s))
+                }
+                if (n.lastChild.name === 'PropertyName' && /_(in|out)$/.test(text(n.lastChild)) &&
+                    infer(n.firstChild, s) === 'ApexNodeID' &&
+                    !matching(members(text(n.firstChild), 'ApexNodeID'), text(n.lastChild)).length) {
+                    return 'ApexPortID'
                 }
                 break
             }
@@ -175,7 +184,7 @@ function analyze(document) {
         if (n.name === 'ForStatement') {
             const sep = n.getChild('in'), sequence = infer(sep?.nextSibling, s)
             const vars = children(n).filter(c => c.name === 'VariableName' && c.to <= sep?.from)
-            for (const v of vars) define(s, v, typeof sequence === 'string' && sequence.endsWith('Array') ? sequence.slice(0, -5) : undefined)
+            for (const v of vars) define(s, v, elementType(sequence))
         }
         if (n.name === 'ReturnStatement' && s.fn) {
             const values = children(n).slice(1).filter(c => c.name !== ',').map(c => infer(c, s))
@@ -238,6 +247,6 @@ function analyze(document) {
         const symbol = token.name === 'VariableName' ? bindings.get(token.from) : undefined
         return { node, token, scope, symbol }
     }
-    return { source, tree, document, text, range, scopes, at, diagnostics, syntaxErrors, signatures, memberList }
+    return { source, tree, document, text, range, scopes, at, diagnostics, syntaxErrors, signatures, memberList, infer }
 }
 module.exports = { analyze, children, enclosing, findScope }

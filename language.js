@@ -33,7 +33,7 @@ const usage={
         {name:'list_of_inputs',type:'List',doc:'Variables bound with BindInput, e.g. [a, b].'},
         {name:'foldertype',type:'String',optional:true,doc:'Defaults to folder_tabs. Other options are folder_simple, folder_collapsible and folder_radio.'},
         {name:'parent',type:'String',optional:true,doc:'Parent folder path, e.g. Top/Mid. Missing folders are created automatically.'}],
-    bindMultiparm:['Creates a multiparm without arguments. Use addToMultiparm to add elements.','Multiparm variable'],
+    bindMultiparm:['Creates a multiparm that supports DictArray methods, indexing and iteration. Use addToMultiparm to add elements.','Multiparm'],
     addToMultiparm:['Adds an element to a multiparm.','No separate return value',
         {name:'multiparm',type:'Multiparm',doc:'Variable created by bindMultiparm().'},
         {name:'variable_name',type:'String',doc:'Element variable name.'},
@@ -50,6 +50,7 @@ const usage={
 }
 const functions=catalog.specials.map(meta=>{
     const [doc,returnHint,...ports]=usage[meta.name]
+    if (meta.name === 'bindMultiparm') return {...meta,doc,returnHint,ports,result:returnHint}
     return {...meta,doc,returnHint,ports}
 })
 const mappedByType = new Map()
@@ -85,6 +86,8 @@ for(const type of new Set([...receivers.keys(),...mappedByType.keys()])) {
     const names=new Set(mapped.map(f=>f.name))
     indexed.set(type,[...mapped,...(receivers.get(type)||[]).filter(f=>!names.has(f.name))])
 }
+types.push('Multiparm')
+indexed.set('Multiparm', indexed.get('DictArray'))
 function members(path,type) {
     if (type) return indexed.get(type) || []
     return namespaces.get(path) || []
